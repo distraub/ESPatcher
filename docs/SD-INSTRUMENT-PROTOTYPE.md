@@ -1,3 +1,5 @@
+> Historical/legacy path: the active desktop/browser host now uses [virtual-device ABI 2](DEVICE-ABI.md). The physical ports described here are not yet migrated.
+
 # SD instrument library prototype 0.1
 
 ESPatcher remains installed as the launcher/runtime. `.espkg` files contain

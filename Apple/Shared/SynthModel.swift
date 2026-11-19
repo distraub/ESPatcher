@@ -5,6 +5,7 @@ import Foundation
 @MainActor @Observable
 final class SynthModel {
     let navigation = NavigationModel()
+    let keyboard = PerformanceKeyboardInput()
     let unit: GSSynthAudioUnit
     var wave = 1 { didSet { write(0, Float(wave)) } }
     var attack = 0.015 { didSet { write(1, Float(attack)) } }
@@ -39,7 +40,7 @@ final class SynthModel {
         return info.engine.scenes.indices.contains(scene) ? info.engine.scenes[scene] : nil
     }
     var packagePadNotes: [Int]? { packageScene?.pads ?? packageInfo?.engine.scenes.first?.pads }
-    func openLibrary() { panic(); navigation.releaseKeys(self); libraryPresented = true }
+    func openLibrary() { keyboard.cancel(model: self); panic(); navigation.releaseKeys(self); libraryPresented = true }
     var firmwareChoice = "pocket_analog"
     private(set) var firmwareName = "Native voice"
     private(set) var firmwareLoading = false
@@ -57,6 +58,7 @@ final class SynthModel {
     static let chordKeys = ["⌥1", "⌥2", "⌥3", "⌥4"]
     var chords = (0..<4).map { ChordAssignment(quality: $0) }
     var chordMode: Int?
+    var padTranspose = 0
     var octave = 4
     private(set) var notes: [String: Int] = [:]
     @ObservationIgnored private var midiRevision: UInt32 = 0
@@ -319,5 +321,12 @@ final class SynthModel {
         testChordHeld = enable
     }
     func panic() { notes.removeAll(); testChordHeld = false; unit.panic() }
-    func shift(_ amount: Int) { panic(); octave = min(7, max(1, octave + amount)) }
+    func shiftPads(_ semitones: Int) {
+        for slot in 0..<16 { up("pad\(slot)") }
+        padTranspose = min(12 * (7 - octave), max(12 * (1 - octave), padTranspose + semitones))
+    }
+    func shift(_ amount: Int) {
+        panic(); octave = min(7, max(1, octave + amount))
+        padTranspose = min(12 * (7 - octave), max(12 * (1 - octave), padTranspose))
+    }
 }

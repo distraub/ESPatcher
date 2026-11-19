@@ -1,0 +1,26 @@
+[
+  {
+    "name": "AMSynth",
+    "path": "Firmware/Modules/00-amsynth.epwasm"
+  },
+  {
+    "name": "AMSynth FM",
+    "path": "Firmware/Modules/amsynth-fm.epwasm"
+  },
+  {
+    "name": "AMSynth - Cardputer ADV",
+    "path": "Firmware/Modules/amsynth-cardputer.epwasm"
+  },
+  {
+    "name": "Device Monitor",
+    "path": "Firmware/Modules/device-monitor.epwasm"
+  },
+  {
+    "name": "Sector ES-1 Device Monitor",
+    "path": "Firmware/Modules/sector-monitor.epwasm"
+  },
+  {
+    "name": "GlitchDrums",
+    "path": "Firmware/Modules/glitchdrums.epwasm"
+  }
+]

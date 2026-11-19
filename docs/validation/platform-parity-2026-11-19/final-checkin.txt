@@ -1,0 +1,88 @@
+AMSynth: sector-es1, 320x240, ABI 2
+AMSynth FM: sector-es1, 320x240, ABI 2
+AMSynth - Cardputer ADV: cardputer-adv, 240x135, ABI 2
+Device Monitor: cardputer-adv, 240x135, ABI 2
+Sector ES-1 Device Monitor: sector-es1, 320x240, ABI 2
+GlitchDrums: cardputer-adv, 240x135, ABI 2
+Inventory: all 6 bundled device modules declared and valid
+AMSynth: audio, display, panic, state round trip passed
+AMSynth - Cardputer ADV: audio, display, panic, state round trip passed
+AMSynth FM: audio, display, panic, state round trip passed
+Device Monitor: audio, display, panic, state round trip passed
+GlitchDrums: audio, display, panic, state round trip passed
+Sector ES-1 Device Monitor: audio, display, panic, state round trip passed
+Fuel, invalid PCM/frame pointers, nonfinite audio: fail closed passed
+Generic host: switch preservation, raw inputs, snapshot ownership passed
+AMSynth: headless AU audio, opaque fullState restore passed
+AMSynth FM: headless AU audio, opaque fullState restore passed
+AMSynth - Cardputer ADV: headless AU audio, opaque fullState restore passed
+Device Monitor: headless AU audio, opaque fullState restore passed
+Sector ES-1 Device Monitor: headless AU audio, opaque fullState restore passed
+GlitchDrums: headless AU audio, opaque fullState restore passed
+Bundled AU: default guest starts before any editor, with guest-provided controls
+AMSynth: browser WASM audio/feedback/state passed
+AMSynth FM: browser WASM audio/feedback/state passed
+AMSynth - Cardputer ADV: browser WASM audio/feedback/state passed
+Device Monitor: browser WASM audio/feedback/state passed
+Sector ES-1 Device Monitor: browser WASM audio/feedback/state passed
+GlitchDrums: browser WASM audio/feedback/state passed
+GlitchDrums: all 16 pad labels match selected lanes; Option+1–8 voice selection passed
+GlitchDrums: 16 step toggles, sequence-family navigation and pad ownership passed
+GlitchDrums: letter shortcuts match Home/Global/Voice/LFO/FX cycles and remembered pages
+GlitchDrums: Fn aliases match Home/Global/Voice/LFO/FX cycles and remembered pages
+AMSynth: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth FM: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth - Cardputer ADV: actual worklet snapshots/audio and mismatched-profile rejection passed
+Device Monitor: actual worklet snapshots/audio and mismatched-profile rejection passed
+Sector ES-1 Device Monitor: actual worklet snapshots/audio and mismatched-profile rejection passed
+GlitchDrums: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth presets: round-trip, corruption/semantic rejection, overwrite confirmation, and brightness isolation passed
+Oscillator 2: pitch, semitone/fine tuning, four-voice waveform/resonance bounds and note release passed
+Waveshapes: finite bounds, zero DC, noise independence and triangle alias reduction (-9.8 dB at tested folded harmonic) passed
+Dirty delay: bit-exact bypass, timed repeats, self-oscillation (473 crossings/s), panic/rearm, feedback/time-sweep bounds passed
+ADSR: attack peak, decay timing, held sustain, timed release, zero sustain and voice release passed
+Arp swing: straight timing, alternating intervals, proportional gates, fractional tempo stability, phase-preserving edits and transport reset passed
+Oscillator 2: web control routing, signed tuning, state round-trip/v3 upgrade, scale/root retention and MIDI learn passed
+Waveshapes: all seven waves on both Analog oscillators, state round-trip, and safe FM ratio/wave-2 switching passed
+OSC shaping: pulse-width offset, PWM depth, fold routing/state and previous v4 state upgrade passed
+Dirty FX/ADSR: page routes, controls/state, extended MIDI learn, autonomous filter tone, bounded output and panic silence passed
+Portable state v3-v8 upgrades: full-sustain ADSR defaults and bypassed new FX passed
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+Architecture: active hosts contain no instrument-specific dispatch or UI
+PASS: touch/physical note ownership, polyphonic holds, shared arrow releases, modifier order, Fn screens, Shift fine, one-shot transport and cancellation
+State file: all bundled module bytes round-trip; corrupt bytes, wrong format and oversize state rejected
+State file: Apple JSON loads as browser WASM; browser state restores the real guest
+State file: browser JSON decoded by Apple codec
+PASS: chord modes, overlapping chord ownership/releases, persistent knob selection, Fn screen shortcuts
+PASS: equal-count key swaps, note releases, octave held-note continuity/panic suppression, instrument switch, repeat timing, parameter and octave bounds, four-note stress chord, theme changes without audio events
+PASS: serial framing, checksum, timeout/resync, MIDI learn capture without movement, channel matching, range endpoints and relearn conflicts
+PASS: all scale/root/pitch bounds, snapshot releases, velocity, duplicate notes, overlapping MIDI channels and keyboard ownership, upper MIDI boundary, Global 7/8 scale/root edits
+PASS: USB MIDI interface selection, descriptor bounds/malformed input, bulk IN size, cable/channel packet decoding, incomplete/invalid packet rejection
+PASS: every strike velocity 1-127, release velocity 0-127, velocity-zero note-off, poly/channel pressure and all chord modes
+PASS: 1620 three-pad chord/scale press-release permutations through USB decoder, mailbox, ownership and real four-voice DSP; aftertouch bursts; overflow panic; 100k concurrent mailbox messages
+/Users/distraub/repos/glitchsynth-m5/Device/ADV/GlitchDrums/.pio/generated-device
+PASS: native device engine rendered 460800 frames, all eight page snapshots bounded, audio energy=2308747250, save bytes=12268 hash=d6b76c1a5e40ab93
+PASS: simultaneous drum/synth partitions preserve exact PCM and complete engine state across qualities, chords, mutes, solo, LFO/tempo and sends
+PASS: all 30 effects with live controls, release transitions and shortened histories under AddressSanitizer
+PASS: pitch, finite bounded stereo, release, panic, block-size parity, held-note return at 44.1/48 kHz
+PASS: both WASM modules render distinct audio, isolated instances, panic, identity mismatch and truncated file rejection, infinite loop fuel, bounds and trap silencing, legacy mono compatibility; 2 seconds in 0.12123 seconds
+PASS: both modules' native C and WASM mono/chord/steal audio agree within 0.0002 at 32/44.1/48 kHz
+PASS: four simultaneous pitches, oldest-held stealing, release-tail preference, stolen note-off isolation, release-to-idle, all MIDI pitches/shapes bounded, panic at 32/44.1/48 kHz
+PASS: headless AUv3 boots four-voice AMSynth, renders host MIDI chords and permits pre-render engine restore
+PASS: scheduled/host MIDI CC Learn, first-message no jump, AU map state restore and render telemetry
+PASS: native package load/UI descriptor, engine choice/defaults, checksum rollback, direct-module contract and AU package restoration
+PASS: AU parameter tree before editor, sample-offset MIDI, null output buffers, fullState restore, panic, oversized-block rejection
+PASS: module load, immediate note, switch, failed import rollback, repeated slot reclamation, embedded module state restore before/after allocation
+PASS: chord modes, overlapping chord ownership/releases, persistent knob selection, Fn screen shortcuts
+PASS: equal-count key swaps, note releases, octave held-note continuity/panic suppression, instrument switch, repeat timing, parameter and octave bounds, four-note stress chord, theme changes without audio events
+PASS: ladder resonance peak, four-pole rolloff, original GlitchDrums response comparison, self-oscillation, saturation error <0.025, state preservation, extreme cutoff switching at 8–192 kHz
+PASS: LFO zero-depth bypass, audible modulation, block invariance, silent free-running, bounded extreme rates
+PASS: scope silence, trigger, block invariance, invalid input, bounds and concurrent snapshots
+PASS: navigation pages, Fn suppression, page memory, held/latched virtual knobs, fine/repeat acceleration, theme preview/cancel/save, explicit instrument load, playing across screens
+PASS: arp patterns, deterministic random, octave bounds, sample-clock timing/gate at 32/44.1/48 kHz, latch replacement/release and rate phase continuity
+PASS: arp audio block invariance, latch, stop release tails, panic clears latched chord, restart with new notes
+PASS: LFO shapes/sine error, synced divisions/phase at 32/44.1/48 kHz, live tempo continuity, sample/hold boundaries/determinism, phase/value telemetry
+PASS MIDI Learn: exact channels, first CC no jump, reassignment, reserved controllers, scaling and clear
+PASS packages: 30 RAM-only engine loads, three instrument UIs, checksum/truncation rejection, 64 KiB isolation; desktop max block 1079 us (not device timing)

@@ -1,0 +1,76 @@
+# Sector ES-1 and ESPatcher
+
+Sector ES-1 names the complete hardware instrument. ESPatcher names the generic
+runtime, emulator, tools, and instrument-development platform. AMSynth and
+GlitchDrums are instruments, not host modes.
+
+## Generic device contract
+
+| Profile | Primary RGB565 | Optional companion | Inputs |
+| --- | --- | --- | --- |
+| `sector-es1` | 320×240 | 240×135 | Cardputer contacts/modifiers, 8 encoders, 16 pads, raw MIDI |
+| `cardputer-adv` | 240×135 | none | Same raw input contract |
+
+A module declares its target. Hosts validate its shape exports, choose the
+correct display aspect ratio and buffer size, and reject mismatches. No module
+names or instrument behaviors are used by host dispatch. The companion display
+is optional module-provided pixels behind a Device guide toggle.
+
+## Current parity evidence
+
+AMSynth's native and portable builds share:
+
+- `Device/ADV/src/ControlState.hpp`, `Core/Navigation.hpp`: keys, selection,
+  menus, repeat, Global instrument/theme/tempo navigation and parameter edits.
+- `Firmware/AMSynthScales.hpp`: all nine scale/root mappings.
+- `IncomingPerformance.hpp` and `Core/MIDIMap.hpp`: snapshot releases, shared
+  keyboard/MIDI ownership, chord generation and controller-learning behavior.
+- `analog.c` / `bell.c` including `Firmware/instrument.c`: the same four-voice
+  engines, arp and LFO at the hardware's 32kHz engine rate. Portable audio
+  resamples this output to the host rate.
+- `Firmware/AMSynth/DeviceUI.hpp`, `GuideUI.hpp`, `Runtime/SoftwareCanvas.hpp`:
+  the actual screen drawing and native fonts on hardware and in emulators.
+  The only framebuffer adaptation is byte swapping for hardware SPI output.
+
+`Tools/test_amsynth_shared.sh` compares exact native C++ and browser WASM pixel
+hashes for Home, Global, scale selection, instrument browser, LFO, Osc and Arp,
+including the companion guide. It runs for both profiles and validates the
+hardware byte-order path. This is source-execution evidence, not a camera/readback
+test of the flashed LCD. The shared renderer has been installed and physically used on Sector ES-1;
+see the dated hardware logs under `docs/validation`. This test itself is still
+source-execution evidence rather than an LCD camera/readback test.
+
+`Tools/test_devices.sh` also exercises interpreter fuel/pointer/nonfinite faults,
+opaque state, audio, generic switching/publication, AUv3 startup/fullState, and
+the actual AudioWorklet snapshots/audio/profile-mismatch rejection. Apple Mac
+and iOS Simulator builds are required. Physical iPad/AUM must still be checked
+when installing this revision; simulator success does not prove device-host UI.
+
+## Explicit limits
+
+GlitchDrums keeps its experimental portable editor and prepared native DSP
+sources. Its physical UI/control adapter is not yet fully shared with that
+editor. Do not present it as a verified Sector ES-1 emulator or rewrite the
+generic host to conceal these differences.
+
+The emulator does not model ESP32 instruction timing, memory available to a
+native firmware image, SPI electrical reliability, actual USB-host/hub/USB-C role
+handling, power delivery, MIDI-controller power demands, speaker acoustics,
+SD-card timing/storage, touch hardware, or I2S/DMA scheduling. Preview UI and
+musical behavior in the emulator; validate CPU/audio deadlines and peripherals
+on hardware. Hardware currently updates near 19fps; hosts may update up to 30Hz.
+
+The physical SD instrument-loader architecture has not been migrated by this
+work. WebAssembly desktop artifacts cannot simply be flashed to ESP32. Authors
+should compile common instrument sources into the correct native and portable
+adapters, measure each physical target, and record the evidence.
+
+
+AMSynth's [second oscillator](AMSYNTH-OSCILLATOR2.md) now shares the native and
+portable OSC controls, DSP, and backward-compatible preset/state decoding.
+Measured four-voice physical timing and remaining effect-buffer headroom are
+recorded there; delay and reverb remain future work.
+
+The current cross-platform check-in audit, feature coverage and explicit limits
+are in [PLATFORM-PARITY.md](PLATFORM-PARITY.md). Run `sh Tools/test_platform_parity.sh`
+for the combined software check-in gate.

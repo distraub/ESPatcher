@@ -6,14 +6,14 @@ struct ESPatcherApp: App {
     var body: some Scene {
         WindowGroup("ESPatcher") {
             Group {
-                if let unit = host.unit { SynthView(unit: unit) }
+                if let unit = host.unit { DeviceView(unit: unit) }
                 else if let error = host.error { ContentUnavailableView("Audio could not start", systemImage: "speaker.slash", description: Text(error)) }
-                else { ProgressView("Starting synth…") }
+                else { ProgressView("Starting virtual device…") }
             }
             #if os(macOS)
             .frame(minWidth: 1024, minHeight: 600)
             #else
-            .frame(minWidth: 360, minHeight: 600)
+            .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
             #endif
             .task { await host.start() }
         }

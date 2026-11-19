@@ -34,7 +34,7 @@ int main(){
     assert(gs::editParameter(3,1000,.002f)>1000&&gs::editParameter(3,1000,.002f)<gs::editParameter(3,1000,.02f));
     adv::Controls controls;adv::Input device;std::vector<adv::Event> events;auto emit=[&](adv::Event e){events.push_back(e);};
     device.notes[0]=true;controls.scan(device,0,emit);events.clear();
-    device.navigation.fn=true;device.navigation.numbers=2;controls.scan(device,20,emit);assert(events.empty()&&controls.nav.page==gs::Page::Global&&controls.midi[0]==60);
+    device.navigation.fn=true;device.navigation.numbers=64;controls.scan(device,20,emit);assert(events.empty()&&controls.nav.page==gs::Page::Global&&controls.midi[0]==60);
     device.navigation={};controls.scan(device,40,emit);device.navigation.numbers=1;device.navigation.right=true;controls.scan(device,60,emit);
     assert(events.size()==1&&events[0].kind==adv::Kind::Parameter&&events[0].index==3&&controls.parameters[3]>5000);
     device.play=true;device.navigation={};events.clear();controls.scan(device,70,emit);assert(controls.parameters[8]==1&&events.size()==1&&events[0].index==8);

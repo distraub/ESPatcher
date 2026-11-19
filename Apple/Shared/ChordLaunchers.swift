@@ -23,33 +23,52 @@ struct ChordLaunchers: View {
     @State private var editing = 0
     @State private var showingVoicing = false
     var body: some View {
-        @Bindable var model = model
-        VStack(alignment: .leading, spacing: 8) {
+        ViewThatFits(in: .horizontal) {
             HStack {
+                InstrumentControls(model: model)
+                Divider().frame(height: 24)
                 Text("CHORD MODE").font(.caption.monospaced().bold())
-                Button("Off") { model.selectChordMode(nil) }
-                    .tint(model.chordMode == nil ? theme.accent : theme.chrome)
-                ForEach(0..<4) { slot in
-                    Button {
-                        model.selectChordMode(slot)
-                    } label: {
-                        Text("\(SynthModel.chordKeys[slot]) · \(ChordAssignment.qualities[slot])")
-                            .font(.callout.monospaced().bold())
-                            .frame(maxWidth: .infinity, minHeight: 36)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(model.chordMode == slot ? theme.accent : theme.chrome)
-                    .accessibilityValue(model.chordMode == slot ? "Selected" : "Off")
-                }
-                Button("Voicing…") {
-                    editing = model.chordMode ?? 0
-                    model.panic()
-                    showingVoicing = true
-                }
-                .popover(isPresented: $showingVoicing) { voicingEditor }
+                offButton
+                modes
+                voicingButton
             }
-        }.padding(12).background(theme.surface).clipShape(.rect(cornerRadius: 10))
+            VStack(spacing: 8) {
+                InstrumentControls(model: model)
+                HStack {
+                    Text("CHORD MODE").font(.caption.monospaced().bold())
+                    offButton
+                    Spacer()
+                    voicingButton
+                }
+                HStack { modes }
+            }
+        }
+        .padding(12).background(theme.surface).clipShape(.rect(cornerRadius: 10))
+        .popover(isPresented: $showingVoicing) { voicingEditor }
         .onChange(of: model.chords.map { $0.notes }) { _, _ in model.panic() }
+    }
+
+    private var offButton: some View {
+        Button("Off") { model.selectChordMode(nil) }
+            .tint(model.chordMode == nil ? theme.accent : theme.chrome)
+    }
+    private var modes: some View {
+        ForEach(0..<4) { slot in
+            Button { model.selectChordMode(slot) } label: {
+                Text("\(SynthModel.chordKeys[slot]) · \(ChordAssignment.qualities[slot])")
+                    .font(.callout.monospaced().bold()).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }.buttonStyle(.bordered)
+                .tint(model.chordMode == slot ? theme.accent : theme.chrome)
+                .accessibilityValue(model.chordMode == slot ? "Selected" : "Off")
+        }
+    }
+    private var voicingButton: some View {
+        Button("Voicing…") {
+            editing = model.chordMode ?? 0
+            model.keyboard.cancel(model: model)
+            model.panic(); showingVoicing = true
+        }
     }
 
     private var voicingEditor: some View {

@@ -1,5 +1,10 @@
 # GlitchDrums full-port baseline
 
+A playable experimental ADV target is now under `Device/ADV/GlitchDrums`.
+See its README for the device-only 0.17.20 optimization overlay, controls and
+material limits. The measurements below describe the original baseline; they
+are retained for comparison, not the current device build.
+
 The first port preserves GlitchDrums FM1 0.17.16 at commit
 `4256d0b5e230862156038beb19ad41fcec2b3fd2`. It is a full-feature desktop/browser
 baseline, not yet a production Cardputer instrument or an Apple AUv3 engine.

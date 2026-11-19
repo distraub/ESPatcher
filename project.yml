@@ -15,7 +15,7 @@ settings:
     SWIFT_OBJC_BRIDGING_HEADER: Apple/Shared/Bridge.h
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: 0.1.0
-    CURRENT_PROJECT_VERSION: 12
+    CURRENT_PROJECT_VERSION: 13
     ENABLE_HARDENED_RUNTIME: NO
     CODE_SIGN_IDENTITY[sdk=macosx*]: '-'
     CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: '-'
@@ -31,6 +31,33 @@ targets:
       - path: Apple/Assets.xcassets
       - path: Apple/App
       - path: Apple/Shared
+        excludes:
+          - CardputerKeyboard.swift
+          - CardputerTouchKey.swift
+          - ChordLaunchers.swift
+          - FirmwarePicker.swift
+          - InstrumentControls.swift
+          - InstrumentLibraryView.swift
+          - InstrumentPackageInfo.swift
+          - InstrumentScreen.swift
+          - LFOWaveform.swift
+          - MIDILearnView.swift
+          - NavigationBridge.h
+          - NavigationBridge.mm
+          - NavigationModel.swift
+          - NavigationStrip.swift
+          - NoteKey.swift
+          - PackageInstrumentScreen.swift
+          - ParameterSlider.swift
+          - PerformanceKeyboardInput.swift
+          - PerformancePads.swift
+          - SynthAudioUnit.h
+          - SynthAudioUnit.mm
+          - SynthKnob.swift
+          - SynthKnobPanel.swift
+          - SynthModel.swift
+          - SynthParameter.swift
+          - SynthView.swift
       - path: Core
       - path: Library
         type: folder
@@ -75,6 +102,7 @@ targets:
     dependencies:
       - target: ESPatcherMacAU
         embed: true
+        removeHeaders: false
   ESPatcherMacAU:
     type: app-extension
     platform: macOS
@@ -82,6 +110,33 @@ targets:
       - path: Apple/Assets.xcassets
       - path: Apple/Extension
       - path: Apple/Shared
+        excludes:
+          - CardputerKeyboard.swift
+          - CardputerTouchKey.swift
+          - ChordLaunchers.swift
+          - FirmwarePicker.swift
+          - InstrumentControls.swift
+          - InstrumentLibraryView.swift
+          - InstrumentPackageInfo.swift
+          - InstrumentScreen.swift
+          - LFOWaveform.swift
+          - MIDILearnView.swift
+          - NavigationBridge.h
+          - NavigationBridge.mm
+          - NavigationModel.swift
+          - NavigationStrip.swift
+          - NoteKey.swift
+          - PackageInstrumentScreen.swift
+          - ParameterSlider.swift
+          - PerformanceKeyboardInput.swift
+          - PerformancePads.swift
+          - SynthAudioUnit.h
+          - SynthAudioUnit.mm
+          - SynthKnob.swift
+          - SynthKnobPanel.swift
+          - SynthModel.swift
+          - SynthParameter.swift
+          - SynthView.swift
       - path: Core
       - path: Library
         type: folder
@@ -136,7 +191,7 @@ targets:
                 manufacturer: MSND
                 subtype: gsm5
                 type: aumu
-                version: 12
+                version: 13
                 sandboxSafe: true
                 tags: [Synthesizer]
   ESPatcherIOS:
@@ -146,6 +201,33 @@ targets:
       - path: Apple/Assets.xcassets
       - path: Apple/App
       - path: Apple/Shared
+        excludes:
+          - CardputerKeyboard.swift
+          - CardputerTouchKey.swift
+          - ChordLaunchers.swift
+          - FirmwarePicker.swift
+          - InstrumentControls.swift
+          - InstrumentLibraryView.swift
+          - InstrumentPackageInfo.swift
+          - InstrumentScreen.swift
+          - LFOWaveform.swift
+          - MIDILearnView.swift
+          - NavigationBridge.h
+          - NavigationBridge.mm
+          - NavigationModel.swift
+          - NavigationStrip.swift
+          - NoteKey.swift
+          - PackageInstrumentScreen.swift
+          - ParameterSlider.swift
+          - PerformanceKeyboardInput.swift
+          - PerformancePads.swift
+          - SynthAudioUnit.h
+          - SynthAudioUnit.mm
+          - SynthKnob.swift
+          - SynthKnobPanel.swift
+          - SynthModel.swift
+          - SynthParameter.swift
+          - SynthView.swift
       - path: Core
       - path: Library
         type: folder
@@ -193,6 +275,7 @@ targets:
     dependencies:
       - target: ESPatcherIOSAU
         embed: true
+        removeHeaders: false
   ESPatcherIOSAU:
     type: app-extension
     platform: iOS
@@ -200,6 +283,33 @@ targets:
       - path: Apple/Assets.xcassets
       - path: Apple/Extension
       - path: Apple/Shared
+        excludes:
+          - CardputerKeyboard.swift
+          - CardputerTouchKey.swift
+          - ChordLaunchers.swift
+          - FirmwarePicker.swift
+          - InstrumentControls.swift
+          - InstrumentLibraryView.swift
+          - InstrumentPackageInfo.swift
+          - InstrumentScreen.swift
+          - LFOWaveform.swift
+          - MIDILearnView.swift
+          - NavigationBridge.h
+          - NavigationBridge.mm
+          - NavigationModel.swift
+          - NavigationStrip.swift
+          - NoteKey.swift
+          - PackageInstrumentScreen.swift
+          - ParameterSlider.swift
+          - PerformanceKeyboardInput.swift
+          - PerformancePads.swift
+          - SynthAudioUnit.h
+          - SynthAudioUnit.mm
+          - SynthKnob.swift
+          - SynthKnobPanel.swift
+          - SynthModel.swift
+          - SynthParameter.swift
+          - SynthView.swift
       - path: Core
       - path: Library
         type: folder
@@ -255,7 +365,7 @@ targets:
                 manufacturer: MSND
                 subtype: gsm5
                 type: aumu
-                version: 12
+                version: 13
                 sandboxSafe: true
                 tags: [Synthesizer]
 schemes:

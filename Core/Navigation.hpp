@@ -3,34 +3,43 @@
 #include <algorithm>
 #include <cstdint>
 #include <cmath>
+#include "../Firmware/AMSynthParameters.h"
 namespace gs {
-enum class Page {Home,Global,OSC,LFO,Arp};
+enum class Page {Home,Global,OSC,LFO,Arp,FX,Envelope};
 struct NavInput { int pageKey=-1;unsigned numbers=0;bool fn=false,left=false,right=false,up=false,down=false,tab=false,reverse=false,enter=false,escape=false,fine=false; };
 struct Navigation {
     Page page=Page::Home;
     std::array<int,5> selection{};
-    bool editing=false;
-    int section=0,menu=0,browser=0,theme=24,savedTheme=24,themeBefore=24,instrument=0;
+    bool editing=false,dualOscillator=false,delaySynced=false,delaySyncToggle=false;
+    int envelopeSelection=0,fxSelection=0,section=0,menu=0,browser=0,theme=24,savedTheme=24,themeBefore=24,instrument=0;
     int editAddress=-1,loadInstrument=-1;float delta=0;bool saveTheme=false;
     unsigned blockedNumbers=0;uint32_t repeatAt=0,heldSince=0;
     NavInput previous{};
     static int binding(Page page,int slot){
-        static const int home[8]={3,5,0,1,2,4,17,7},osc[8]={0,1,2,3,5,4,-1,-1},lfo[8]={18,17,7,16,-1,-1,-1,-1},arp[8]={9,15,11,12,13,8,-1,-1};
+        static const int home[8]={3,5,0,1,2,4,17,7},osc[8]={0,1,2,3,5,4,-1,-1},lfo[8]={18,17,7,16,-1,-1,-1,-1},arp[8]={9,15,11,12,13,8,41,-1};
         if(slot<0||slot>7)return -1;
-        return page==Page::Arp?arp[slot]:page==Page::OSC?osc[slot]:page==Page::LFO?lfo[slot]:home[slot];
+        static const int envelope[8]={1,36,37,2,-1,-1,-1,-1};
+        return page==Page::Envelope?envelope[slot]:page==Page::FX?28+slot:page==Page::Arp?arp[slot]:page==Page::OSC?osc[slot]:page==Page::LFO?lfo[slot]:home[slot];
     }
-    int selected()const{return selection[int(page)];}
-    int address()const{return binding(page,selected());}
+    int activeBinding(Page p,int slot)const{
+        if(dualOscillator&&p==Page::LFO&&slot==4)return 38;
+        if(dualOscillator&&p==Page::FX&&slot==0&&delaySynced)return 40;
+        static const int oscillator[8]={0,21,22,23,24,25,26,27};
+        return dualOscillator&&p==Page::OSC&&slot>=0&&slot<8?oscillator[slot]:binding(p,slot);
+    }
+    int selected()const{return page==Page::Envelope?envelopeSelection:page==Page::FX?fxSelection:selection[int(page)];}
+    int& selectedRef(){return page==Page::Envelope?envelopeSelection:page==Page::FX?fxSelection:selection[int(page)];}
+    int address()const{return activeBinding(page,selected());}
     void cancelTheme(){if(section==2)theme=themeBefore;}
     void go(Page next){cancelTheme();page=next;section=0;editing=false;}
     void scan(NavInput input,uint32_t ms){
-        editAddress=loadInstrument=-1;delta=0;saveTheme=false;
+        editAddress=loadInstrument=-1;delta=0;saveTheme=false;delaySyncToggle=false;
         blockedNumbers&=input.numbers;
-        if(input.pageKey>=0&&input.pageKey<5&&input.pageKey!=previous.pageKey)go(Page(input.pageKey));
+        if(input.pageKey>=0&&input.pageKey<(dualOscillator?7:5)&&input.pageKey!=previous.pageKey)go(Page(input.pageKey));
         unsigned edges=input.numbers&~previous.numbers;
-        if(input.fn){blockedNumbers|=input.numbers;for(int i=0;i<5;i++)if(edges&(1u<<i))go(Page(i));}
+        if(input.fn){blockedNumbers|=input.numbers;for(int i=0;i<(dualOscillator?7:5);i++)if(edges&(1u<<i)){static const Page order[]={Page::Home,Page::OSC,Page::LFO,Page::Arp,Page::Envelope,Page::FX,Page::Global};go(dualOscillator?order[i]:Page(i));}}
         unsigned held=input.fn?0:input.numbers&~blockedNumbers;
-        for(int i=0;i<8;i++)if(held&(1u<<i)){selection[int(page)]=i;break;}
+        for(int i=0;i<8;i++)if(held&(1u<<i)){selectedRef()=i;break;}
         if(input.escape&&!previous.escape){
             if(page==Page::Global&&section){cancelTheme();section=0;}
             else if(editing)editing=false;
@@ -38,13 +47,14 @@ struct Navigation {
         }
         if(input.tab&&!previous.tab&&page==Page::Global){
             int move=input.reverse?-1:1;
-            if(section==0)menu=(menu+move+3)%3;
+            if(section==0)menu=(menu+move+(dualOscillator?5:4))%(dualOscillator?5:4);
             else if(section==1)browser=(browser+move+2)%2;
             else if(section==2)theme=(theme+move+38)%38;
         }
-        else if(input.tab&&!previous.tab){editing=true;int &slot=selection[int(page)];int d=input.reverse?-1:1;do{slot=(slot+d+8)%8;}while(binding(page,slot)<0);}
+        else if(input.tab&&!previous.tab){editing=true;int &slot=selectedRef();int d=input.reverse?-1:1;do{slot=(slot+d+8)%8;}while(activeBinding(page,slot)<0);}
         if(input.enter&&!previous.enter&&page==Page::Global&&!held){
-            if(section==0){section=menu+1;if(section==1)browser=instrument;else themeBefore=theme;}
+            if(section==0&&dualOscillator&&menu==4){delaySyncToggle=true;}
+            else if(section==0){section=menu+1;if(section==1)browser=instrument;else themeBefore=theme;}
             else if(section==1){loadInstrument=browser;instrument=browser;go(Page::Home);}
             else if(section==2){savedTheme=theme;saveTheme=true;section=0;}
             else section=0;
@@ -58,14 +68,14 @@ struct Navigation {
             if(page==Page::Global&&!held&&!editing){
                 // Down/right advances browser entries; up/left goes back.
                 int move=(input.right||input.down)?1:-1;
-                if(section==0)menu=(menu+move+3)%3;
+                if(section==0)menu=(menu+move+(dualOscillator?5:4))%(dualOscillator?5:4);
                 else if(section==1)browser=(browser+move+2)%2;
                 else if(section==2)theme=(theme+move+38)%38;
                 else{editAddress=14;delta=direction*(input.fine?.1f:1.f)/260.f;}
             }else if(held||(editing&&(input.up||input.down))){
                 editAddress=address();delta=direction*(input.fine?.002f:((ms-heldSince)>2000?.05f:.02f));
             }else if(editing){
-                int &slot=selection[int(page)];do{slot=(slot+direction+8)%8;}while(binding(page,slot)<0);
+                int &slot=selectedRef();do{slot=(slot+direction+8)%8;}while(activeBinding(page,slot)<0);
             }
             repeatAt=ms+(repeat?80:400);
         }
@@ -73,11 +83,11 @@ struct Navigation {
     }
 };
 inline float editParameter(unsigned address,float value,float delta,float maxCutoff=16000){
-    static const float lo[]={0,.005f,.01f,80,0,0,.05f,0,0,0,.25f,.05f,1,0,40,0,0,0,0},hi[]={2,2,3,16000,.5f,1,20,1,1,3,20,1,4,1,300,8,1,8,4};
-    if(address>=19)return value;
-    if(address==0||address==8||address==9||address==12||address==13||address==15||address>=16)return std::clamp(value+(delta>0?1.f:-1.f),lo[address],hi[address]);
+    const float* lo=amsynth_parameter_low;const float* hi=amsynth_parameter_high;
+    if(address>=AMSYNTH_PARAMETER_COUNT)return value;
+    if(amsynth_parameter_discrete(address))return std::clamp(value+(delta>0?1.f:-1.f),lo[address],hi[address]);
     float high=address==3?maxCutoff:hi[address];
-    bool logarithmic=address==1||address==2||address==3||address==6||address==10;
+    bool logarithmic=amsynth_parameter_logarithmic(address);
     float fraction=logarithmic?(std::log(value)-std::log(lo[address]))/(std::log(high)-std::log(lo[address])):(value-lo[address])/(high-lo[address]);
     fraction=std::clamp(fraction+delta,0.f,1.f);
     return logarithmic?std::exp(std::log(lo[address])+fraction*(std::log(high)-std::log(lo[address]))):lo[address]+fraction*(high-lo[address]);

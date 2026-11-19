@@ -1,0 +1,3 @@
+PASS: native device engine rendered 460800 frames, all eight page snapshots bounded, audio energy=2308747250, save bytes=12268 hash=d6b76c1a5e40ab93
+PASS: simultaneous drum/synth partitions preserve exact PCM and complete engine state across qualities, chords, mutes, solo, LFO/tempo and sends
+PASS: all 30 effects with live controls, release transitions and shortened histories under AddressSanitizer

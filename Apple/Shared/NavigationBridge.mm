@@ -15,6 +15,7 @@
 - (NSInteger)binding:(NSInteger)slot{return gs::Navigation::binding(nav.page,int(slot));}
 - (void)configureTheme:(NSInteger)theme instrument:(NSInteger)instrument{nav.theme=nav.savedTheme=int(theme);nav.instrument=int(instrument);}
 - (void)setInstrument:(NSInteger)instrument{nav.instrument=int(instrument);}
+- (void)selectSlot:(NSInteger)slot{if(slot>=0&&slot<8&&gs::Navigation::binding(nav.page,int(slot))>=0){nav.selection[int(nav.page)]=int(slot);nav.editing=true;}}
 - (void)go:(NSInteger)page{nav.go(gs::Page(std::clamp(int(page),0,4)));}
 - (void)tick:(uint32_t)time{nav.scan(input,time);}
 - (void)key:(NSInteger)key down:(BOOL)down fine:(BOOL)fine time:(uint32_t)time{

@@ -1,0 +1,134 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420790d4
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30c0
+entry 0x403c88b8
+E (175) esp_core_dump_flash: No core dump partition found!
+E (175) esp_core_dump_flash: No core dump partition found!
+ADV display: 240 x 135, rotation 0
+Audio atomics: internal RAM verified
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+USB external hubs enabled; SDK v5.5.2-729-g87912cd291
+AMSynth ADV 0.10.1 native / 4 voices / 32000 Hz / 256 frames / UI core 0, audio core 1
+
+--- USB TRACE BEGIN (bytes=393, overwritten=0) ---
+[9776] capture start SDK v5.5.2-729-g87912cd291; ring=4096 bytes
+[9777] install host: SDK=v5.5.2-729-g87912cd291 internal PHY, SDK role setup, hubs=1
+[9807] status: USB MIDI: hub or controller
+[9807] controller role=HOST GUSBCFG=20001440 GOTGCTL=00240000 RTC_USB=00180000
+[9807] root HPRT=00001000 link=0 enable=0 power=1
+[65088] export reboot: on=0 off=0 drop=0 bad=0 qov=0 DSPmax=979 late=0
+
+--- USB TRACE END ---
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=1398 late=0 q_gap=2 overflow=0 audio_error=0 voices=0/4
+external=320x240 tx_max_us=4706 fps=12.0
+Preset: Silent oscillator CPU test...
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=4863 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4751 fps=19.4
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=5016 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4774 fps=19.0
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=5363 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4774 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6086 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4774 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6086 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4802 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6086 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4802 fps=19.9
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6203 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6203 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6282 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6282 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6282 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6791 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=20.0
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=6941 late=0 q_gap=2 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4806 fps=19.0
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=7562 late=0 q_gap=6 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4820 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=7562 late=0 q_gap=9 overflow=0 audio_error=0 voices=4/4
+external=320x240 tx_max_us=4820 fps=18.9
+OSC BENCH engine=ANALOG shape=0 shape2=0 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=2901 max_us=3150 deadline_us=8000
+OSC BENCH engine=ANALOG shape=0 shape2=0 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=3563 max_us=4025 deadline_us=8000
+OSC BENCH engine=ANALOG shape=1 shape2=1 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=2957 max_us=3196 deadline_us=8000
+OSC BENCH engine=ANALOG shape=1 shape2=1 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=3727 max_us=4030 deadline_us=8000
+OSC BENCH engine=ANALOG shape=2 shape2=2 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3059 max_us=3532 deadline_us=8000
+OSC BENCH engine=ANALOG shape=2 shape2=2 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=3882 max_us=4702 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3106 max_us=3718 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=4068 max_us=4773 deadline_us=8000
+OSC BENCH engine=ANALOG shape=4 shape2=4 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3464 max_us=4158 deadline_us=8000
+OSC BENCH engine=ANALOG shape=4 shape2=4 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=4623 max_us=5368 deadline_us=8000
+OSC BENCH engine=ANALOG shape=5 shape2=5 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3504 max_us=4187 deadline_us=8000
+OSC BENCH engine=ANALOG shape=5 shape2=5 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=4690 max_us=5454 deadline_us=8000
+OSC BENCH engine=ANALOG shape=6 shape2=6 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=2987 max_us=3565 deadline_us=8000
+OSC BENCH engine=ANALOG shape=6 shape2=6 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=3848 max_us=4523 deadline_us=8000
+OSC BENCH engine=ANALOG shape=0 shape2=0 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=2911 max_us=3534 deadline_us=8000
+OSC BENCH engine=ANALOG shape=0 shape2=0 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=3603 max_us=4279 deadline_us=8000
+OSC BENCH engine=ANALOG shape=1 shape2=1 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3161 max_us=3815 deadline_us=8000
+OSC BENCH engine=ANALOG shape=1 shape2=1 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4179 max_us=4945 deadline_us=8000
+OSC BENCH engine=ANALOG shape=2 shape2=2 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3553 max_us=4165 deadline_us=8000
+OSC BENCH engine=ANALOG shape=2 shape2=2 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4830 max_us=5533 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3185 max_us=3878 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4261 max_us=4964 deadline_us=8000
+OSC BENCH engine=ANALOG shape=4 shape2=4 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3535 max_us=4226 deadline_us=8000
+OSC BENCH engine=ANALOG shape=4 shape2=4 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4762 max_us=5473 deadline_us=8000
+OSC BENCH engine=ANALOG shape=5 shape2=5 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3578 max_us=4252 deadline_us=8000
+OSC BENCH engine=ANALOG shape=5 shape2=5 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4838 max_us=5635 deadline_us=8000
+OSC BENCH engine=ANALOG shape=6 shape2=6 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=2982 max_us=3560 deadline_us=8000
+OSC BENCH engine=ANALOG shape=6 shape2=6 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=3873 max_us=4568 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3075 max_us=3752 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=4108 max_us=4872 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=5 high=0 shaping=0 fx=0 osc=1 voices=4 avg_us=3074 max_us=3745 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=5 high=0 shaping=0 fx=0 osc=2 voices=4 avg_us=4419 max_us=5082 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3079 max_us=3752 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4240 max_us=4957 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=5 high=1 shaping=0 fx=0 osc=1 voices=4 avg_us=3073 max_us=3762 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=5 high=1 shaping=0 fx=0 osc=2 voices=4 avg_us=4512 max_us=5186 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=0 shaping=1 fx=0 osc=2 voices=4 avg_us=5364 max_us=6208 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=1 shaping=1 fx=0 osc=2 voices=4 avg_us=5564 max_us=6333 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=0 shaping=1 fx=0 osc=2 voices=4 avg_us=5395 max_us=6211 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=1 shaping=1 fx=0 osc=2 voices=4 avg_us=5532 max_us=6243 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=0 shaping=1 fx=1 osc=2 voices=4 avg_us=5822 max_us=6446 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=1 shaping=1 fx=1 osc=2 voices=4 avg_us=6069 max_us=6799 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=0 shaping=1 fx=1 osc=2 voices=4 avg_us=5861 max_us=6618 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=1 shaping=1 fx=1 osc=2 voices=4 avg_us=6005 max_us=6552 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=0 shaping=1 fx=1 osc=2 voices=4 avg_us=5788 max_us=6552 deadline_us=8000
+OSC BENCH engine=ANALOG shape=3 shape2=3 high=1 shaping=1 fx=1 osc=2 voices=4 avg_us=6002 max_us=6836 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=0 shaping=1 fx=1 osc=2 voices=4 avg_us=5798 max_us=6646 deadline_us=8000
+OSC BENCH engine=FM shape=2 shape2=3 high=1 shaping=1 fx=1 osc=2 voices=4 avg_us=5960 max_us=6757 deadline_us=8000
+OSC BENCH heap=72792 largest_free=31732
+Preset: Oscillator CPU test complete
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=7562 late=0 q_gap=12 overflow=0 audio_error=0 voices=0/4
+external=320x240 tx_max_us=4820 fps=19.5
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=7562 late=0 q_gap=12 overflow=0 audio_error=0 voices=0/4
+external=320x240 tx_max_us=4820 fps=19.0
+SD startup: mounted=1 root_read=1 card_MiB=28899 (probe released before display)
+heap=72792 dsp_max_us=7562 late=0 q_gap=12 overflow=0 audio_error=0 voices=0/4

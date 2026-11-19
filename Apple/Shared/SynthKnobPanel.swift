@@ -2,11 +2,12 @@ import SwiftUI
 
 struct SynthKnobPanel: View {
     let model: SynthModel
+    var compact = false
     @Environment(\.synthTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var diameter = 72.0
-    private let wideColumns = Array(repeating: GridItem(.flexible(minimum: 72), spacing: 8), count: 8)
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(minimum: 72), spacing: 8), count: compact ? 4 : 8) }
     var body: some View {
-        LazyVGrid(columns: wideColumns, spacing: 12) {
+        LazyVGrid(columns: columns, spacing: 12) {
             ForEach(0..<8) { slot in
                 if let parameter = model.navigation.bindings[slot] {
                     SynthKnob(parameter: parameter, model: model, slot: slot)

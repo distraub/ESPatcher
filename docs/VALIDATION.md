@@ -1,3 +1,38 @@
+# Generic-device validation (ABI 2)
+
+Run `sh Tools/test_devices.sh` for native wasm3 and browser WASM audio, display,
+opaque state, candidate-switch preservation, concurrent snapshot ownership,
+runaway/invalid-pointer/nonfinite fault containment, headless AUv3 restoration,
+bundled default startup before an editor, theme consistency and the no-bespoke-host
+architecture guard. Interpreter C objects use AddressSanitizer; the new host test
+also uses UndefinedBehaviorSanitizer. The interpreter itself uses intentional
+unaligned/wrapping operations, so it is not compiled with UBSan in this harness.
+
+Mac and iOS Simulator app/AUv3 builds pass. Verify packaged resources with:
+
+```sh
+python3 Tools/check_device_bundles.py build/DeviceDerived/Build/Products/Debug/ESPatcher.app build/DeviceDerived/Build/Products/Debug-iphonesimulator/ESPatcher.app
+codesign --verify --deep --strict build/DeviceDerived/Build/Products/Debug/ESPatcher.app
+```
+
+Embedding must use `removeHeaders: false`; Xcode otherwise strips directories
+named `Modules`, invalidating the AU's sealed resources and dropping instruments.
+A successful compile alone does not validate the embedded default instrument.
+
+Manual checks: Mac firmware switching to GlitchDrums, physical C/V/B/N/M navigation
+and Option+number lane selection; browser switching and virtual Fn+6 sequence
+navigation while audio remains suspended. No audible automated playback is needed.
+Physical iPad/AUM validation of this ABI revision remains outstanding. Existing
+Cardputer GlitchDrums firmware still builds after the shared preparation refactor;
+no device flash is part of this migration.
+
+The new guest UI is not certified as a complete behavioral replacement for every
+legacy synth-editor feature; see FIRMWARE-AUTHORING.md for migration limits.
+
+---
+
+## Historical synth-profile validation
+
 # Firmware loader validation — November 13, 2026
 
 - Mac standalone and AUv3 builds: pass.
@@ -158,3 +193,14 @@ switches or recovery behavior has been tested on physical hardware. Follow the
   VM compilation run off the audio callback, using the existing staged handoff.
 
 Physical ADV validation and third-party host/device testing remain pending.
+
+## 2026-11-19 full platform audit
+
+See [PLATFORM-PARITY.md](PLATFORM-PARITY.md) for current instrument/feature coverage,
+check-in commands, app/web state-file interoperability and the explicit experimental
+GlitchDrums native-editor exception. This supersedes earlier pending renderer-install
+notes; physical iOS/AUM testing is still pending.
+
+### Sector Afterhours preset bank — 2026-11-19
+
+Eight patches were generated through the current WASM state loader and rendered offline at 48 kHz host / 32 kHz engine, six seconds each including release/tails. All produced finite bounded audio and passed panic silence. Hardware v7 SD files passed CRC/decode/encode round-trip through `Firmware/AMSynth/Preset.hpp` under ASan/UBSan. See `Presets/AMSynth/Sector-Afterhours/validation.json` and `Tools/check_amsynth_bank.sh`. No physical SD installation or hardware audition was performed.

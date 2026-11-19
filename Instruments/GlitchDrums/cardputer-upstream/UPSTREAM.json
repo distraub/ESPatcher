@@ -1,0 +1,17 @@
+{
+  "url": "https://github.com/distraub/glitchdrums-fm1",
+  "commit": "277f9b42f8b922e577da091b8df12dce70b9d815",
+  "version": "0.17.20",
+  "overlay_base": "4256d0b5e230862156038beb19ad41fcec2b3fd2",
+  "license": "GPL-3.0-only",
+  "files": {
+    "acoustic.h": "0bc1130697c263a2b76d6584b9a6a7b7482bd59a257ffa279bd2ebc5db57b4e5",
+    "eco_tables.h": "1762256ebfbd9d8efe8625cf694481d54fd030ff0510a9b144ac0928806dc8f1",
+    "engine.h": "2622a9d1f3f7aa3fc48437469e00371ca12c1ec98cbe4fc92a0db03978b01e5e",
+    "main.c": "cc7dabf6284dc81a703707d6820cc24c73721093ac1bf6b6ee24fd2221499a16",
+    "parallel.h": "daf885706ea15e225ebf72d708c7cbd77244a11145f3105e5184a38555dbae4c",
+    "punch.h": "b18d107d7537e33e2b8daad1b44f7a590e9273badd420bcfbd3b7d7c64ae2b1e",
+    "synth.h": "d363f5a68396d1327394905d798a1cf1d53351ddae3b811c31f092aa281391ab",
+    "synth_state.h": "429ed620f7b7d482c450d0469393e1a4ac1d87b7c6dc3c7ecc297fba5e95fd48"
+  }
+}

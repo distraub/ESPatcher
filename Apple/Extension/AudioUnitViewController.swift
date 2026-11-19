@@ -1,12 +1,11 @@
 import CoreAudioKit
 import SwiftUI
 
-extension GSSynthAudioUnit: @unchecked Sendable {}
 
 public final class AudioUnitViewController: AUViewController, AUAudioUnitFactory {
-    private var unit: GSSynthAudioUnit?
+    private var unit: EPDeviceAudioUnit?
     public nonisolated func createAudioUnit(with description: AudioComponentDescription) throws -> AUAudioUnit {
-        let audio = try GSSynthAudioUnit(componentDescription: description, options: [])
+        let audio = try EPDeviceAudioUnit(componentDescription: description, options: [])
         Task { @MainActor [weak self] in self?.unit = audio; self?.installEditor() }
         return audio
     }
@@ -14,9 +13,9 @@ public final class AudioUnitViewController: AUViewController, AUAudioUnitFactory
     private func installEditor() {
         guard isViewLoaded, children.isEmpty, let unit else { return }
         #if os(macOS)
-        let host = NSHostingController(rootView: SynthView(unit: unit))
+        let host = NSHostingController(rootView: DeviceView(unit: unit))
         #else
-        let host = UIHostingController(rootView: SynthView(unit: unit))
+        let host = UIHostingController(rootView: DeviceView(unit: unit))
         #endif
         addChild(host); host.view.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(host.view)
         NSLayoutConstraint.activate([

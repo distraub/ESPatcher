@@ -1,0 +1,7 @@
+PASS: chord modes, overlapping chord ownership/releases, persistent knob selection, Fn screen shortcuts
+PASS: equal-count key swaps, note releases, octave held-note continuity/panic suppression, instrument switch, repeat timing, parameter and octave bounds, four-note stress chord, theme changes without audio events
+PASS: serial framing, checksum, timeout/resync, MIDI learn capture without movement, channel matching, range endpoints and relearn conflicts
+PASS: all scale/root/pitch bounds, snapshot releases, velocity, duplicate notes, overlapping MIDI channels and keyboard ownership, upper MIDI boundary, Global 7/8 scale/root edits
+PASS: USB MIDI interface selection, descriptor bounds/malformed input, bulk IN size, cable/channel packet decoding, incomplete/invalid packet rejection
+PASS: every strike velocity 1-127, release velocity 0-127, velocity-zero note-off, poly/channel pressure and all chord modes
+PASS: 1620 three-pad chord/scale press-release permutations through USB decoder, mailbox, ownership and real four-voice DSP; aftertouch bursts; overflow panic; 100k concurrent mailbox messages

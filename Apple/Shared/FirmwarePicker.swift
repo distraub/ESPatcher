@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct FirmwarePicker: View {
     @Bindable var model: SynthModel
     @Environment(\.synthTheme) private var theme
+    @AppStorage("espatcher.showCardputerKeyboard") private var showCardputerKeyboard = true
     @AppStorage("espatcher.showPiano") private var showPiano = false
     @State private var importing = false
     @State private var managing = false
@@ -12,20 +13,28 @@ struct FirmwarePicker: View {
     @State private var importAfterLibrary = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text("ESPatcher").font(.title3.bold()).fixedSize()
-            instrumentPicker.frame(maxWidth: 300)
-            Button("Library") { model.openLibrary() }.keyboardShortcut("l", modifiers: .command)
-            Spacer(minLength: 0)
-            if model.firmwareLoading {
-                ProgressView().controlSize(.small).accessibilityLabel("Preparing instrument")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text("ESPatcher").font(.title3.bold()).fixedSize()
+                instrumentPicker.frame(maxWidth: 300)
+                Button("Library") { model.openLibrary() }.keyboardShortcut("l", modifiers: .command)
+                Spacer(minLength: 0)
+                loadingIndicator
+                panicButton
+                managementButton
             }
-            Button {
-                model.panic()
-                managing = true
-            } label: {
-                Label(model.firmwareError == nil ? "Firmware…" : "Firmware error…",
-                      systemImage: model.firmwareError == nil ? "slider.horizontal.3" : "exclamationmark.triangle")
+            VStack(spacing: 8) {
+                HStack {
+                    Text("ESPatcher").font(.title3.bold())
+                    Spacer()
+                    loadingIndicator
+                    panicButton
+                    managementButton
+                }
+                HStack {
+                    instrumentPicker.frame(maxWidth: .infinity)
+                    Button("Library") { model.openLibrary() }.keyboardShortcut("l", modifiers: .command)
+                }
             }
         }
         .frame(minHeight: 36)
@@ -72,6 +81,26 @@ struct FirmwarePicker: View {
             case .success(let url): Task { await model.loadFile(url) }
             case .failure(let error): model.firmwareError = error.localizedDescription
             }
+        }
+    }
+
+    @ViewBuilder private var loadingIndicator: some View {
+        if model.firmwareLoading { ProgressView().controlSize(.small).accessibilityLabel("Preparing instrument") }
+    }
+    private var panicButton: some View {
+        Button("Panic") {
+            model.keyboard.cancel(model: model)
+            model.navigation.releaseKeys(model)
+            model.panic()
+        }.accessibilityLabel("Panic: stop all notes")
+    }
+    private var managementButton: some View {
+        Button {
+            model.keyboard.cancel(model: model)
+            model.panic(); managing = true
+        } label: {
+            Label(model.firmwareError == nil ? "Firmware…" : "Firmware error…",
+                systemImage: model.firmwareError == nil ? "slider.horizontal.3" : "exclamationmark.triangle")
         }
     }
 
@@ -122,6 +151,12 @@ struct FirmwarePicker: View {
             .background(theme.surface).clipShape(.rect(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 12) {
                 Text("Playing & controls").font(.headline)
+                #if os(iOS)
+                Toggle("Show on-screen Cardputer keyboard", isOn: $showCardputerKeyboard)
+                Text("Turn off when using a physical keyboard. Your choice is saved.").font(.caption).foregroundStyle(.secondary)
+                Text("The docked touch keyboard matches the ADV layout. Fn, Shift and Opt latch on tap; Opt clears after selecting a chord. Tap 1–8 to select a knob, then use the arrow keys. Drag the keyboard sideways in narrow windows. = is reserved for recording.")
+                    .font(.caption).foregroundStyle(.secondary)
+                #endif
                 Toggle("Show piano keyboard", isOn: $showPiano)
                 Text("Computer keys play notes even when the piano is hidden. Click the instrument background to focus the keyboard.")
                 Text("A W S E D F T G Y H U J K · Notes\nZ / X · Octave down / up\nSpace · Panic\nOption + 1–4 · Chord modes\nL · Instrument library")

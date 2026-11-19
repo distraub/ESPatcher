@@ -1,0 +1,1 @@
+PASS: touch/physical note ownership, polyphonic holds, shared arrow releases, modifier order, Fn screens, Shift fine, one-shot transport and cancellation

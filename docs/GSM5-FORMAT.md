@@ -1,3 +1,5 @@
+> Historical/legacy path: the active desktop/browser host now uses [virtual-device ABI 2](DEVICE-ABI.md). The physical ports described here are not yet migrated.
+
 # ESPatcher .gsm5 instrument module format, version 1
 
 This is a Cardputer-oriented portable instrument format inspired by RemoteFM1's

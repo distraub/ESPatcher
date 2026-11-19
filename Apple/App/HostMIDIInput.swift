@@ -9,13 +9,10 @@ final class HostMIDIInput {
     private var destination = MIDIEndpointRef()
     private var sources = Set<MIDIEndpointRef>()
     private var mappingTask: Task<Void, Never>?
-    private let unit: GSSynthAudioUnit
+    private let unit: EPDeviceAudioUnit
 
-    init(unit: GSSynthAudioUnit) throws {
+    init(unit: EPDeviceAudioUnit) throws {
         self.unit = unit
-        if let maps = UserDefaults.standard.array(forKey: "espatcher.midi.v1") as? [NSNumber] {
-            unit.restoreMIDIMappings(maps)
-        }
         guard let schedule = unit.scheduleMIDIEventBlock else { throw MIDIError.unavailable }
         let receiver = Receiver(schedule)
         try check(MIDIClientCreateWithBlock("ESPatcher" as CFString, &client) { [weak self] _ in
@@ -25,16 +22,7 @@ final class HostMIDIInput {
             try check(MIDIInputPortCreateWithProtocol(client, "ESPatcher Input" as CFString, ._1_0, &port) { list, _ in receiver.receive(list) })
             try check(MIDIDestinationCreateWithProtocol(client, "ESPatcher" as CFString, ._1_0, &destination) { list, _ in receiver.receive(list) })
             refresh()
-            mappingTask = Task { @MainActor [unit] in
-                var revision = unit.midiMappingRevision
-                while !Task.isCancelled {
-                    do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-                    if revision != unit.midiMappingRevision {
-                        revision = unit.midiMappingRevision
-                        UserDefaults.standard.set(unit.midiMappings(), forKey: "espatcher.midi.v1")
-                    }
-                }
-            }
+
         } catch { close(); throw error }
     }
     private enum MIDIError: Error { case unavailable }
@@ -48,7 +36,6 @@ final class HostMIDIInput {
     }
     func close() {
         mappingTask?.cancel(); mappingTask = nil
-        UserDefaults.standard.set(unit.midiMappings(), forKey: "espatcher.midi.v1")
         unit.panic()
         if destination != 0 { MIDIEndpointDispose(destination); destination = 0 }
         if port != 0 { MIDIPortDispose(port); port = 0 }

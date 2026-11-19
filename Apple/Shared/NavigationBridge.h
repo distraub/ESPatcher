@@ -14,6 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic,readonly) BOOL saveTheme;
 - (void)configureTheme:(NSInteger)theme instrument:(NSInteger)instrument;
 - (void)setInstrument:(NSInteger)instrument;
+- (void)selectSlot:(NSInteger)slot;
 - (void)go:(NSInteger)page;
 - (void)key:(NSInteger)key down:(BOOL)down fine:(BOOL)fine time:(uint32_t)time;
 - (void)tick:(uint32_t)time;

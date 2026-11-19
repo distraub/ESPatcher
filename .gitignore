@@ -11,3 +11,6 @@ __pycache__/
 
 # Per-developer Apple signing team
 Apple/Signing.local.xcconfig
+
+# Dependency-manager backup, not a source component manifest
+Device/ADV/src/idf_component.yml.orig

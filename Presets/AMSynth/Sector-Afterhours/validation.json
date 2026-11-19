@@ -1,0 +1,71 @@
+{
+  "hostSampleRate": 48000,
+  "secondsPerPatch": 6,
+  "hardwareCodecVerification": "Run Tools/check_amsynth_bank.sh",
+  "patches": [
+    {
+      "name": "01 Velvet Sub",
+      "engine": "Analog",
+      "peak": 0.047110266983509064,
+      "rms": 0.012055729564974105,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "02 Neon Fifth",
+      "engine": "Analog",
+      "peak": 0.030032221227884293,
+      "rms": 0.007936925821794857,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "03 Midnight Glass",
+      "engine": "Analog",
+      "peak": 0.11441584676504135,
+      "rms": 0.0315466090304694,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "04 Copper Bell",
+      "engine": "FM",
+      "peak": 0.03831668943166733,
+      "rms": 0.004749561163313492,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "05 Folded Paper",
+      "engine": "Analog",
+      "peak": 0.030762940645217896,
+      "rms": 0.0030613064808005957,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "06 Sidewalk Swing",
+      "engine": "Analog",
+      "peak": 0.04437216743826866,
+      "rms": 0.008134264308524077,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "07 Rust Circuit",
+      "engine": "Analog",
+      "peak": 0.0523366779088974,
+      "rms": 0.011745004161346275,
+      "finite": true,
+      "panicSilence": true
+    },
+    {
+      "name": "08 Satellite Dust",
+      "engine": "Analog",
+      "peak": 0.014933107420802116,
+      "rms": 0.002491621899047668,
+      "finite": true,
+      "panicSilence": true
+    }
+  ]
+}

@@ -244,3 +244,113 @@ control. Home knobs 7/8 remain rate/depth; rate follows the same Sync/Free setti
 Shape, rate, mode and tempo edits preserve LFO phase and filter memory. Depth
 still defaults to zero; modulation destination remains cutoff. There is one shared
 LFO across the four voices. Hardware timing and animation still need physical testing.
+
+## Tested external ILI9341 display wiring
+
+`pio run -d Device/ADV -e cardputer_adv_external` builds AMSynth with the
+DEVMO red 2.8-inch SPI TFT V1.2 in 320x240 landscape. Existing internal-screen
+builds remain available. All AMSynth controls, pages, menus, diagnostics, chord
+and MIDI-learn overlays rasterize at native 320x240 resolution. Logical instrument coordinates reflow
+before rasterization; there is no rendered-pixel enlargement. Native Font2 text,
+310-point LFO curves, and floating-point trace coordinates replace the initial
+scaled-pixel prototype. The built-in display shows a key guide.
+
+Power OFF and unplug USB before changing wires. Looking into EXT with G0 left
+and Reset right, near row means nearest the back sticker:
+
+| TFT | ADV EXT |
+| --- | --- |
+| VCC | 5VOUT: near row column 3 |
+| GND | GND: near row column 2 |
+| CS | G5: far row column 7 |
+| RESET | G3: far row column 1 |
+| DC | G4: far row column 2 |
+| SDI/MOSI | G14: far row column 5 |
+| SCK | G40: far row column 4 |
+| LED | G6: far row column 3, 3.3V control |
+
+This assumes the tested V1.2 module's transistor-controlled backlight, not a bare
+LCD. Do not connect LED to 5V. Leave SDO and the five touch pins disconnected.
+The built-in SD CS (G12) stays inactive; SD/touch support is not implemented here.
+The external LCD uses the SPI controller opposite the built-in LCD, at 40MHz (initial color test used 10MHz).
+
+UI drawing and transfers run on core 0; audio remains on core 1. The external target uses one 153,600-byte native RGB565 framebuffer, with no
+second framebuffer or scaling buffer.
+The UI framebuffer stays unchanged until all eight strips (the final strip is 16 rows) are transferred; controls
+and MIDI continue polling between transfers. Refresh targets 20fps, with bounded 32-row transfers (about 4.1ms wire time at
+40MHz), rather than blocking on a complete frame. Serial diagnostics add `external=320x240 tx_max_us=...`.
+Start at low volume and inspect `late`, `q_gap`, `overflow`, and `audio_error`
+after manual playing before claiming real-time hardware validation.
+
+Native-resolution hardware startup validation (2026-11-17): 92,528 bytes free heap,
+18.5-19 completed fps after startup, worst observed strip transfer 4,698us;
+late=0, overflow=0, audio_error=0, q_gap=2 stable after startup, voices=0/4.
+These are idle measurements, not a loaded audio stress test. Display orientation
+uses MADCTL 0x28 (landscape, no mirror), confirmed visually on this module.
+
+### Startup SD check with the external display
+
+The native AMSynth firmware probes the built-in microSD slot at boot, before
+starting audio and the external display. It mounts with format-on-failure off,
+reads card capacity and opens the root directory read-only, then unmounts
+and releases the SPI bus. Serial diagnostics repeat the cached result as
+`SD startup: mounted=… root_read=… card_MiB=…`.
+
+This is a detection test, not runtime storage or an instrument loader. The SD
+socket shares G40/G14 with the external LCD; the diagnostic deliberately uses
+those devices sequentially. No files are created or modified by the probe.
+
+### AMSynth SD presets and brightness
+
+- **Ctrl+S** opens Save preset; **Ctrl+L** opens Load preset.
+- Select slot 1–8 with its number or up/down, then **Enter**. An occupied save
+  slot requires another Enter press to confirm replacement. **Esc** cancels.
+- Opening the preset menu silences held notes and stops the arpeggiator.
+- Files are `/ESPatcher/Presets/AMSynth/slot-01.es1p` through `slot-08.es1p`.
+  They hold Analog/FM selection, sound parameters including oscillator 2, octave, scale, root,
+  chord mode, and pad base. Loaded transport is always stopped. Theme, MIDI
+  learn mappings, and brightness stay as device settings.
+- Save writes a temporary file and verifies it before replacing a slot. The
+  previous generation is retained as `.bak`. Load checks size, version, CRC32,
+  and parameter bounds before publishing settings to the audio queue. A missing
+  final file can recover from the backup; invalid files are refused. FAT does
+  not make this a power-loss-proof filesystem transaction.
+- Card access runs only on core 0. The UI waits for the current display frame,
+  releases its SPI driver, mounts the SD, completes the file operation, unmounts,
+  then restores the display bus. The screen briefly holds its image. DSP and
+  playback continue on core 1; file I/O never enters the audio callback.
+- In **Global**, select **Brightness** and press Enter (or press **9**), then
+  use arrows for 5% steps or
+  **Shift+arrows** for 1%. Press 9 again, Esc, or select another control to leave
+  brightness editing. Range is 10–100%; both screens dim. The hardware remembers
+  the value independently of sound presets. The external screen uses 20 kHz PWM
+  on its existing G6 backlight control; it needs no wiring changes.
+
+The explicit serial maintenance command `ESPATCHER PRESET VERIFY\n` first
+validates existing slots read-only, then checks save/read/replacement/restore in
+the highest-numbered empty slot. It refuses to overwrite occupied slots and
+leaves the current sound in the selected slot. The original physical SD check
+passed with the external display attached; further oscillator-format validation
+is recorded with the oscillator 2 work. Do not remove the card during a save.
+
+The `.es1p` preset format is AMSynth-specific and separate from desktop/browser
+`.epstate` sessions. Desktop/browser still use their existing Save state / Restore
+state controls; SD hardware access is not emulated.
+
+### Second oscillator
+
+See [AMSynth oscillator 2](../../docs/AMSYNTH-OSCILLATOR2.md) for the new OSC-page
+controls, backward-compatible preset/state formats, and physical CPU/memory
+measurements. Oscillator 2 starts OFF; select B, then 5 to raise MIX2. Four voices
+remain enabled. Delay/reverb are not implemented yet.
+
+### New waves and OSC shaping
+
+[Waveforms, PWM and folding](../../docs/AMSYNTH-WAVES-AND-SHAPING.md) adds triangle,
+25% pulse, 12.5% pulse, and noise. OSC slots 6/7/8 are now width offset, PWM depth,
+and fold, with envelope/filter controls retained on Home. Presets v1/v2 still
+load; new saves use v3. The latest physical 40-case test completed with no late
+blocks or new underruns. [Dirty delay/filter](../../docs/AMSYNTH-DIRTY-DELAY-DIRECTION.md)
+is the next effects direction; no reverb is planned.
+
+Current AMSynth controls, final screen order, octave continuity and state compatibility: [dirty delay/envelope/modulation guide](../../docs/AMSYNTH-DIRTY-DELAY.md).

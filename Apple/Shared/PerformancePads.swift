@@ -5,22 +5,37 @@ import SwiftUI
 struct PerformancePads: View {
     let model: SynthModel
     let height: CGFloat
+    var width: CGFloat = 344
     @Environment(\.synthTheme) private var theme
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
+    private func note(at position: Int) -> Int {
+        (model.packagePadNotes?[position] ?? ((3 - position / 4) * 4 + position % 4)) + model.padTranspose
+    }
+    private func name(_ index: Int) -> String {
+        let midi = 12 * (model.octave + 1) + index
+        let names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
+        return names[(midi % 12 + 12) % 12] + "\(midi / 12 - 1)"
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("PADS · NOTES").font(.caption.monospaced().bold())
+            HStack {
+                Text("PADS · \(name((0..<16).map { note(at: $0) }.min() ?? 0))–\(name((0..<16).map { note(at: $0) }.max() ?? 15))")
+                    .font(.caption.monospaced().bold())
+                Spacer(minLength: 4)
+                Button("−") { model.shiftPads(-1) }.accessibilityLabel("Pad range down one semitone")
+                Button("+") { model.shiftPads(1) }.accessibilityLabel("Pad range up one semitone")
+            }
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(0..<16) { position in
-                    let note = model.packagePadNotes?[position] ?? ((3 - position / 4) * 4 + position % 4)
+                    let note = note(at: position)
                     PerformancePad(index: note, slot: position, model: model, height: (height - 91) / 4)
                 }
             }
             Text(model.packageInfo == nil ? "Chromatic · lowest note at bottom left" : "Package note layout · lowest note at bottom left")
                 .font(.caption2.monospaced()).foregroundStyle(.secondary)
         }
-        .padding(14).frame(width: 344, height: height)
+        .padding(14).frame(width: width, height: height)
         .background(theme.surface).clipShape(.rect(cornerRadius: 12))
     }
 }
@@ -36,9 +51,12 @@ private struct PerformancePad: View {
     @State private var accessibleRelease: Task<Void, Never>?
     private static let names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
     private var source: String { "pad\(slot)" }
-    private var name: String { Self.names[index % 12] + "\(model.octave + index / 12)" }
+    private var name: String {
+        let midi = 12 * (model.octave + 1) + index
+        return Self.names[(midi % 12 + 12) % 12] + "\(midi / 12 - 1)"
+    }
     private var sounding: Bool { model.notes.values.contains(12 * (model.octave + 1) + index) }
-    private var root: Bool { index % 12 == 0 }
+    private var root: Bool { (index % 12 + 12) % 12 == 0 }
 
     var body: some View {
         Text(name)
@@ -71,6 +89,7 @@ private struct PerformancePad: View {
             }
             .onChange(of: scenePhase) { _, phase in if phase != .active { release() } }
             .onChange(of: model.editorGeneration) { _, _ in release() }
+            .onChange(of: model.padTranspose) { _, _ in release() }
             .onChange(of: model.octave) { _, _ in release() }
             .onChange(of: model.navigation.page) { _, _ in release() }
             .onDisappear(perform: release)

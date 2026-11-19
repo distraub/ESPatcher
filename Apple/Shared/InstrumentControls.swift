@@ -1,25 +1,15 @@
 import SwiftUI
 
+/// Compact octave and transport controls shared with the chord strip.
 struct InstrumentControls: View {
     let model: SynthModel
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack { octave; Spacer(); performance }
-            VStack(spacing: 12) { octave; performance }
-        }
-    }
-    private var octave: some View {
-        HStack {
-            Button("Octave −") { model.shift(-1) }
+        HStack(spacing: 8) {
+            Button("Oct −") { model.shift(-1) }.accessibilityLabel("Octave down")
             Text("\(model.octave)").monospacedDigit()
-            Button("Octave +") { model.shift(1) }
-        }
-    }
-    private var performance: some View {
-        HStack {
-            Button(model.arpRunning >= 0.5 ? "− Stop" : "− Play") { model.toggleArp() }.disabled(!model.arpAvailable)
-            Button(model.testChordHeld ? "Release chord" : "Test chord") { model.toggleTestChord() }
-            Button("Panic") { model.panic() }
-        }
+            Button("Oct +") { model.shift(1) }.accessibilityLabel("Octave up")
+            Button(model.arpRunning >= 0.5 ? "− Stop" : "− Play") { model.toggleArp() }
+                .disabled(!model.arpAvailable)
+        }.fixedSize(horizontal: true, vertical: false)
     }
 }

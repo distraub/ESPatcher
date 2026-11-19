@@ -1,0 +1,5 @@
+#include "../Firmware/instrument.c"
+#include <assert.h>
+#include <stdio.h>
+int main(void){gs_init(32000);gs_parameter(1,.01f);gs_parameter(36,.04f);gs_parameter(37,.25f);gs_parameter(2,.02f);gs_note(69,100);gs_render(320);assert(voices[0].level>.98f);gs_render(1280);assert(fabsf(voices[0].level-.25f)<.005f);gs_render(3200);assert(fabsf(voices[0].level-.25f)<.001f);gs_note(69,0);gs_render(320);assert(voices[0].level>.11f&&voices[0].level<.14f);gs_render(400);assert(gs_active_voices()==0);gs_parameter(37,0);gs_note(60,100);gs_render(2000);assert(voices[0].level<.001f);gs_note(60,0);gs_render(100);assert(gs_active_voices()==0);for(unsigned destination=1;destination<8;destination++){gs_init(32000);gs_parameter(38,destination);gs_parameter(7,1);gs_parameter(16,0);gs_parameter(6,5);gs_parameter(24,.5f);gs_note(60,100);for(unsigned b=0;b<100;b++){float* audio=gs_render(256);for(unsigned i=0;i<256;i++)assert(isfinite(audio[i]));}if(destination<=3)assert(fabsf(pitch_target-1)>.01f);else assert(fabsf(route_mod)>.01f);}
+ puts("ADSR: attack peak, decay timing, held sustain, timed release, zero sustain and voice release passed");}

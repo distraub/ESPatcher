@@ -1,0 +1,6 @@
+Firmware/Modules/00-amsynth.epwasm 152816
+Firmware/Modules/amsynth-fm.epwasm 152820
+Firmware/Modules/amsynth-cardputer.epwasm 151587
+Firmware/Modules/device-monitor.epwasm 30832
+Firmware/Modules/sector-monitor.epwasm 30827
+Firmware/Modules/glitchdrums.epwasm 483510

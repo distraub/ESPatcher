@@ -32,6 +32,11 @@ final class NavigationModel {
             self.page = page; selected = 0; editing = false; packageKeys.removeAll(); syncPackage(model); return
         }
         bridge.setInstrument(model.firmwareChoice == "fm_bell" ? 1 : 0); bridge.go(page); sync(model) }
+    func selectSlot(_ slot: Int, model: SynthModel) {
+        guard bindings.indices.contains(slot), bindings[slot] != nil else { return }
+        if model.packageInfo != nil { selected = slot; editing = true; syncPackage(model) }
+        else { bridge.selectSlot(slot); sync(model) }
+    }
     func key(_ code: Int, down: Bool, fine: Bool, model: SynthModel) {
         if model.packageInfo != nil {
             packageFine = fine

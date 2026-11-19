@@ -3,112 +3,90 @@ import SwiftUI
 struct SynthView: View {
     @AppStorage("glitchSynth.themeIndex") private var themeIndex = SynthTheme.defaultIndex
     @AppStorage("espatcher.showPiano") private var showPiano = false
-    @State private var heldChordKeys: Set<Int> = []
-    @State private var performanceWidth: CGFloat = 1088
+    @AppStorage("espatcher.showCardputerKeyboard") private var showCardputerKeyboard = true
+    @State private var headerHeight: CGFloat = 96
+    @State private var controlsHeight: CGFloat = 240
     @State private var model: SynthModel
     @Environment(\.scenePhase) private var scenePhase
     @FocusState private var keyboardFocused: Bool
 
     init(unit: GSSynthAudioUnit) { _model = State(initialValue: SynthModel(unit: unit)) }
-    private var performanceHeight: CGFloat { (performanceWidth - 344 - 16) * 135 / 240 }
     private var palette: SynthTheme { SynthTheme.all[min(SynthTheme.all.count - 1, max(0, model.navigation.theme))] }
-    private var scrollAxes: Axis.Set {
-        #if os(macOS)
-        .vertical
-        #else
-        [.horizontal, .vertical]
-        #endif
-    }
     var body: some View {
         @Bindable var model = model
         GeometryReader { geometry in
-            ScrollView(scrollAxes) {
+            let width = max(360, geometry.size.width)
+            let compact = width < 720
+            let contentWidth = width - 24
+            // Measure the surrounding controls so the remaining height is used
+            // by the instrument row, with the same 12-point gap throughout.
+            let widthBound = (contentWidth + 23) / (240.0 / 135.0 + 1)
+            let heightBound = max(180, geometry.size.height - headerHeight - controlsHeight - 48)
+            let displayHeight = compact ? min(210, contentWidth * 135 / 240) : min(widthBound, heightBound)
+            let displayWidth = compact ? contentWidth : displayHeight * 240 / 135
+            // The pads consume the remaining row width and follow window resizing.
+            let padWidth = compact ? contentWidth : contentWidth - displayWidth - 16
+            let performanceLayout = compact ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+            ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 12) {
-                    FirmwarePicker(model: model)
-                    NavigationStrip(model: model)
-                    HStack(alignment: .top, spacing: 16) {
+                    VStack(spacing: 12) {
+                        FirmwarePicker(model: model)
+                        NavigationStrip(model: model)
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                    performanceLayout {
                         Group {
                             if model.packageInfo != nil { PackageInstrumentScreen(model: model) }
                             else { InstrumentScreen(model: model) }
                         }
-                            .frame(maxWidth: .infinity)
-                        PerformancePads(model: model, height: performanceHeight)
+                            .frame(width: displayWidth, height: displayHeight)
+                        PerformancePads(model: model, height: compact ? min(320, contentWidth) : displayHeight, width: padWidth)
                     }
-                    .frame(height: performanceHeight)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-                        if width > 0 { performanceWidth = width }
+                    .frame(maxWidth: .infinity)
+                    VStack(spacing: 12) {
+                        SynthKnobPanel(model: model, compact: compact)
+                        ChordLaunchers(model: model)
+                        if showPiano {
+                            HStack(spacing: 3) { ForEach(0..<13) { index in NoteKey(index: index, model: model) } }
+                        }
                     }
-                    SynthKnobPanel(model: model)
-                    InstrumentControls(model: model)
-                    ChordLaunchers(model: model)
-                    if showPiano {
-                        HStack(spacing: 3) { ForEach(0..<13) { index in NoteKey(index: index, model: model) } }
-                    }
-                }.padding(12).frame(width: max(760, geometry.size.width))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
+                }.padding(12).frame(width: width)
             }
+            .clipped()
         }
         .background {
             palette.background.contentShape(.rect)
                 .onTapGesture { keyboardFocused = true }
         }
+        #if os(iOS)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if showCardputerKeyboard { CardputerKeyboard(model: model) }
+        }
+        #endif
         .foregroundStyle(palette.text).tint(palette.accent)
         .preferredColorScheme(palette.isLight ? .light : .dark)
         .environment(\.synthTheme, palette)
         .focusable().focusEffectDisabled().focused($keyboardFocused)
         .onKeyPress(phases: [.down, .repeat, .up]) { press in
-            let key = press.characters.lowercased()
             if press.modifiers.contains(.command) { return .ignored }
-            // Option-number produces these characters on a US Mac keyboard.
-            // Also accept the unmodified number reported by other layouts.
-            if let slot = ["1": 0, "2": 1, "3": 2, "4": 3, "¡": 0, "™": 1, "£": 2, "¢": 3][key], press.modifiers.contains(.option) || heldChordKeys.contains(slot) {
-                if press.phase == .down, !heldChordKeys.contains(slot) {
-                    heldChordKeys.insert(slot); model.selectChordMode(slot)
-                } else if press.phase == .up {
-                    heldChordKeys.remove(slot)
-                }
-                return .handled
+            let raw: String = switch press.key {
+            case .leftArrow: "left"
+            case .rightArrow: "right"
+            case .upArrow: "up"
+            case .downArrow: "down"
+            case .tab: "tab"
+            case .return: "return"
+            case .escape: "escape"
+            case .delete: "delete"
+            default: press.characters
             }
-            if key == "l" {
-                if press.phase == .down { model.openLibrary() }
-                return .handled
-            }
-            if let page = ["c", "v", "b", "n", "m"].firstIndex(of: key) {
-                if press.phase == .down { model.navigation.go(model.packageInfo == nil || page == 0 ? page : page + 1, model: model) }
-                return .handled
-            }
-            if key == "-" || key == "_" {
-                if press.phase == .down { model.toggleArp() }
-                return .handled
-            }
-            // Record remains reserved for the future sequencer.
-            if ["-", "=", "_", "+"].contains(key) { return .handled }
-            let code: Int? = switch press.key {
-            case .leftArrow: 8
-            case .rightArrow: 9
-            case .upArrow: 10
-            case .downArrow: 11
-            case .tab: 12
-            case .return: 13
-            case .escape, .delete: 14
-            default: ["\u{19}": 12, ",": 8, "/": 9, ";": 10, ".": 11, "`": 14, "!": 0, "@": 1, "#": 2, "$": 3, "%": 4, "^": 5, "&": 6, "*": 7][key] ?? (key.count == 1 ? Int(key).flatMap { (1...8).contains($0) ? $0 - 1 : nil } : nil)
-            }
-            if let code {
-                if press.phase != .repeat { model.navigation.key(code, down: press.phase == .down, fine: press.modifiers.contains(.shift), model: model) }
-                return .handled
-            }
-            if let char = key.first, let index = SynthModel.keys.firstIndex(of: char), key.count == 1 {
-                if press.phase == .down { model.down(index, source: "key\(index)") }
-                else if press.phase == .up { model.up("key\(index)") }
-                return .handled
-            }
-            // Consume auto-repeat without retriggering notes or one-shot commands.
-            if press.phase == .repeat, ["8", "z", "x", " "].contains(key) { return .handled }
-            if press.phase == .down {
-                if key == "z" { model.shift(-1); return .handled }
-                if key == "x" { model.shift(1); return .handled }
-                if key == " " { model.panic(); return .handled }
-            }
-            return .ignored
+            let key = PerformanceKeyboardInput.normalized(raw)
+            let source = "physical:" + key
+            if press.phase == .up { return model.keyboard.up(source, model: model) ? .handled : .ignored }
+            if press.phase == .repeat { return .handled }
+            return model.keyboard.down(key, source: source, fine: press.modifiers.contains(.shift),
+                option: press.modifiers.contains(.option), function: press.modifiers.contains(.control), model: model) ? .handled : .ignored
         }
         .task {
             model.navigation.configure(theme: themeIndex, model: model)
@@ -118,8 +96,8 @@ struct SynthView: View {
             }
         }
         .onChange(of: model.navigation.saveRevision) { _, _ in themeIndex = model.navigation.theme }
-        .onChange(of: scenePhase) { _, phase in if phase != .active { heldChordKeys.removeAll(); model.navigation.releaseKeys(model); model.panic() } }
-        .onChange(of: keyboardFocused) { _, focused in if !focused { heldChordKeys.removeAll(); model.navigation.releaseKeys(model); if !model.testChordHeld { model.panic() } } }
-        .onDisappear { model.detach() }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { model.keyboard.cancel(model: model); model.navigation.releaseKeys(model); model.panic() } }
+        .onChange(of: keyboardFocused) { _, focused in if !focused { model.keyboard.cancel(prefix: "physical:", model: model); if !model.testChordHeld && !model.keyboard.hasVirtualHeld { model.panic() } } }
+        .onDisappear { model.keyboard.cancel(model: model); model.detach() }
     }
 }

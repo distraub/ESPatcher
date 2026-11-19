@@ -1,11 +1,10 @@
 import AVFoundation
 import Observation
 
-extension GSSynthAudioUnit: @unchecked Sendable {}
 
 @MainActor @Observable
 final class AudioHost {
-    private(set) var unit: GSSynthAudioUnit?
+    private(set) var unit: EPDeviceAudioUnit?
     private(set) var error: String?
     @ObservationIgnored private var midi: HostMIDIInput?
     @ObservationIgnored private let engine = AVAudioEngine()
@@ -21,14 +20,14 @@ final class AudioHost {
             try AVAudioSession.sharedInstance().setActive(true)
             #endif
             let description = AudioComponentDescription(componentType: kAudioUnitType_MusicDevice, componentSubType: 0x67734476, componentManufacturer: 0x4d534e44, componentFlags: 0, componentFlagsMask: 0)
-            AUAudioUnit.registerSubclass(GSSynthAudioUnit.self, as: description, name: "Alex Matheu: ESPatcher", version: 12)
+            AUAudioUnit.registerSubclass(EPDeviceAudioUnit.self, as: description, name: "Alex Matheu: ESPatcher", version: 13)
             #if os(macOS)
             let options: AudioComponentInstantiationOptions = [.loadInProcess]
             #else
             let options: AudioComponentInstantiationOptions = []
             #endif
             let audio = try await AVAudioUnit.instantiate(with: description, options: options)
-            guard let synth = audio.auAudioUnit as? GSSynthAudioUnit else { throw HostError.wrongUnit }
+            guard let synth = audio.auAudioUnit as? EPDeviceAudioUnit else { throw HostError.wrongUnit }
             engine.attach(audio)
             engine.connect(audio, to: engine.mainMixerNode, format: audio.outputFormat(forBus: 0))
             try engine.start()

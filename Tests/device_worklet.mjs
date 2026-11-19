@@ -1,0 +1,8 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {inspectDevice} from '../device-runtime.mjs';
+let Processor;globalThis.sampleRate=48000;globalThis.AudioWorkletProcessor=class{constructor(){this.port={messages:[],postMessage(m){this.messages.push(m);}};}};globalThis.registerProcessor=(name,type)=>{assert.equal(name,'espatcher-device');Processor=type;};await import('../device-worklet.js');
+for(const {path} of JSON.parse(fs.readFileSync('Firmware/Modules/devices.json','utf8'))){
+ const file=path.split('/').at(-1).replace('.epwasm','');
+ const bytes=fs.readFileSync(`Firmware/Modules/${file}.epwasm`),d=inspectDevice(bytes),module=await WebAssembly.compile(bytes),p=new Processor({processorOptions:{module,target:d.target}});assert.equal(p.failed,false);const first=p.port.messages.find(m=>m.type==='snapshot');assert.equal(first.width,d.width);assert.equal(first.height,d.height);assert.equal(first.pixels.byteLength,d.width*d.height*2);assert.ok(p.port.messages.some(m=>m.type==='ready'));assert.equal(first.auxiliary.byteLength,typeof p.e.ep_aux_frame==='function'?64800:0);
+ p.port.onmessage({data:{type:'input',event:3,a:0,b:100,c:0}});let energy=0;for(let i=0;i<30;i++){let l=new Float32Array(128),r=new Float32Array(128);assert.equal(p.process([],[[l,r]]),true);for(let value of l){assert.ok(Number.isFinite(value));energy+=value*value;}}assert.ok(energy>.0001);assert.equal(p.failed,false);
+ const wrong=new Processor({processorOptions:{module,target:d.target==='sector-es1'?'cardputer-adv':'sector-es1'}});assert.equal(wrong.failed,true);assert.ok(wrong.port.messages.some(m=>m.type==='fault'&&m.message.includes('profile')));console.log(`${d.name}: actual worklet snapshots/audio and mismatched-profile rejection passed`);
+}

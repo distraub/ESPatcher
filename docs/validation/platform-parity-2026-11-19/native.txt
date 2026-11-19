@@ -1,0 +1,66 @@
+Processing cardputer_adv_external (platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; board: esp32-s3-devkitc-1; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32-s3-devkitc-1.html
+PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32-S3-DevKitC-1-N8 (8 MB QD, No PSRAM)
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 8MB Flash
+DEBUG: Current (esp-builtin) On-board (esp-builtin) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.7 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
+ - tool-esptoolpy @ 5.1.2 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20251107
+[ComponentManager] Processed 1 ignored libraries
+[ComponentManager] Session completed with 1 changes
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 48 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- M5Cardputer @ 1.1.1+sha.bf64d31
+|-- M5Unified @ 0.3.0+sha.96576a1
+|-- M5GFX @ 0.3.0+sha.28d4794
+|-- Preferences @ 3.3.7
+|-- SD @ 3.3.7
+|-- SPI @ 3.3.7
+Building in release mode
+Compiling .pio/build/cardputer_adv_external/src/main.cpp.o
+Linking .pio/build/cardputer_adv_external/firmware.elf
+                            Memory Type Usage Summary                             
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       501420 │          │                │               │
+│    .text            │       501420 │          │                │               │
+│ Flash Data          │       199272 │          │                │               │
+│    .rodata          │       199016 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ DIRAM               │       173083 │    50.64 │         168677 │        341760 │
+│    .bss             │        82416 │    24.12 │                │               │
+│    .text            │        56655 │    16.58 │                │               │
+│    .data            │        34012 │     9.95 │                │               │
+│ IRAM                │        16384 │    100.0 │              0 │         16384 │
+│    .text            │        15356 │    93.73 │                │               │
+│    .vectors         │         1028 │     6.27 │                │               │
+│ RTC SLOW            │         4104 │    53.44 │           3576 │          7680 │
+│    .rtc_noinit      │         4104 │    53.44 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 807743 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size. The total external RAM size is not included either, because the amount of RAM connected to the chip is detected at boot and is not known during the build.
+Retrieving maximum program size .pio/build/cardputer_adv_external/firmware.elf
+Checking size .pio/build/cardputer_adv_external/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [====      ]  35.5% (used 116428 bytes from 327680 bytes)
+Flash: [===       ]  25.7% (used 807487 bytes from 3145728 bytes)
+Building .pio/build/cardputer_adv_external/firmware.bin
+esptool v5.1.2
+Creating ESP32S3 image...
+Merged 2 ELF sections.
+Successfully created ESP32S3 image.
+========================= [SUCCESS] Took 13.00 seconds =========================
+
+Environment             Status    Duration
+----------------------  --------  ------------
+cardputer_adv_external  SUCCESS   00:00:13.003
+========================= 1 succeeded in 00:00:13.003 =========================

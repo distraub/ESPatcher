@@ -3,6 +3,7 @@ struct NavigationStrip: View {
     let model: SynthModel
     @Environment(\.synthTheme) private var theme
     var body: some View {
+        ScrollView(.horizontal) {
         HStack {
             if let info = model.packageInfo {
                 ForEach(info.engine.scenes.indices, id: \.self) { index in
@@ -26,5 +27,6 @@ struct NavigationStrip: View {
             Text("C/V/B/N/M · − Play · 1–8 + arrows")
                 .font(.caption.monospaced()).foregroundStyle(.secondary)
         }
+        }.scrollIndicators(.hidden)
     }
 }

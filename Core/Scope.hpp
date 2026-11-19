@@ -15,7 +15,14 @@ class Scope {
     uint32_t cursor=0;
     unsigned decimation=0;
 public:
+#if defined(GS_INTERNAL_RAM_ATOMICS) && CONFIG_STDATOMIC_S32C1I_SPIRAM_WORKAROUND
+    // IDF 5.5 dispatches 32-bit atomics in internal RAM to S32C1I stubs;
+    // only external RAM takes its lock path. ADV setup verifies this object's
+    // entire address range before audio starts. Other builds keep the trait check.
+    static_assert(sizeof(std::atomic<int32_t>) == 4);
+#else
     static_assert(std::atomic<int32_t>::is_always_lock_free);
+#endif
     void push(const float* samples,unsigned count){
         for(unsigned i=0;i<count;i++)if(decimation++%4==0){
             float x=std::isfinite(samples[i])?std::clamp(samples[i],-1.f,1.f):0;

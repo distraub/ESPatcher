@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include "../Firmware/AMSynthParameters.h"
 namespace gs {
 // Independent ESPatcher implementation. No upstream MIDI Learn source is copied.
 struct MIDIMap {
@@ -13,14 +14,14 @@ struct MIDIMap {
     std::atomic<uint32_t> revision{0};
     static bool allowed(unsigned cc){return cc<120&&cc!=0&&cc!=6&&cc!=32&&cc!=38&&cc!=64&&(cc<96||cc>101);}
     static uint32_t pack(unsigned address,unsigned channel,unsigned cc){return ((address+1)<<11)|(channel<<7)|cc;}
-    static bool valid(uint32_t entry){return !entry||((entry>>11)>=1&&(entry>>11)<=19&&allowed(entry&127)&&(entry>>16)==0);}
+    static bool valid(uint32_t entry){return !entry||((entry>>11)>=1&&(entry>>11)<=AMSYNTH_PARAMETER_COUNT&&allowed(entry&127)&&(entry>>17)==0);}
     uint32_t mapping(unsigned address)const{for(auto &cell:entries){auto e=cell.load();if(e>>11==address+1)return e;}return 0;}
     void clear(unsigned address){for(auto &cell:entries){auto e=cell.load();if(e>>11==address+1){cell.store(0);revision.fetch_add(1);}}}
     // Render side only: bind without moving the parameter, then route later CCs.
     bool receive(unsigned channel,unsigned cc,unsigned value,unsigned &address,float &result){
         if(channel>15||value>127||!allowed(cc))return false;
         int target=learning.exchange(-1);
-        if(target>=0&&target<19){
+        if(target>=0&&target<AMSYNTH_PARAMETER_COUNT){
             int slot=-1;
             for(unsigned i=0;i<count;i++){auto e=entries[i].load();if(e&&(e>>11==unsigned(target)+1||(e&2047)==((channel<<7)|cc))){slot=int(i);break;}}
             if(slot<0)for(unsigned i=0;i<count;i++)if(!entries[i].load()){slot=int(i);break;}
@@ -33,12 +34,12 @@ struct MIDIMap {
         }}return false;
     }
     static float scale(unsigned address,unsigned cc){
-        static const float lo[]={0,.005f,.01f,80,0,0,.05f,0,0,0,.25f,.05f,1,0,40,0,0,0,0},hi[]={2,2,3,16000,.5f,1,20,1,1,3,20,1,4,1,300,8,1,8,4};
-        if(address>=19)return 0;
+        const float* lo=amsynth_parameter_low;const float* hi=amsynth_parameter_high;
+        if(address>=AMSYNTH_PARAMETER_COUNT)return 0;
         float x=std::min(cc,127u)/127.f;
-        bool log=address==1||address==2||address==3||address==6||address==10;
+        bool log=amsynth_parameter_logarithmic(address);
         float value=log?lo[address]*std::pow(hi[address]/lo[address],x):lo[address]+x*(hi[address]-lo[address]);
-        bool discrete=address==0||address==8||address==9||address==12||address==13||address==15||address>=16;
+        bool discrete=amsynth_parameter_discrete(address);
         return discrete?std::round(value):value;
     }
 };

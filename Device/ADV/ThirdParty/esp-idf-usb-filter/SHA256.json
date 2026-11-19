@@ -1,0 +1,12 @@
+{
+  "usb_host.c": "06dd9d30f8b643b385d1db881f42aebc8fa9c3f551845bcab7c3784ac95b78bf",
+  "enum.c": "94bbc3ca1f89611fbd332bbe3883e06ff1e25650875802ba36238b290ad74932",
+  "private_include/enum.h": "09d228ca68d6b55022c1e9b6ea3a781f05664ec9676a2594f1385b4a15604c65",
+  "private_include/ext_hub.h": "7a8610591a249ba496f85d04c45caeb2b6bd368311fc223ffce671d9868b7532",
+  "private_include/ext_port.h": "fa6d8710b1bc6ab4b654c7f7e6775a2fe43efcd2da529ff57191401dce11bd49",
+  "private_include/hcd.h": "a24498a8e780ef42229b0f44c11a8e285f66bf37f7032ea28aa4856f83b8c5a4",
+  "private_include/hub.h": "cac7d358683cf8f4d13233f7cf866fb1a113b0a0267c2b26329ca4e18f48cfe3",
+  "private_include/usb_private.h": "cdc1354f59ef0444e3168d97815eb0bda56d1b362196d16924d800e9d391a9ae",
+  "private_include/usbh.h": "8b8cd7a0d40197d987751b00ca6a10f70b99875a67aafe880a402541012506d7",
+  "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+}

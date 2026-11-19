@@ -18,7 +18,7 @@ static void gs_ladder_init(void){
     }
     gs_ladder_ready=1;
 }
-static float gs_ladder_saturate(float x){
+static inline __attribute__((always_inline)) float gs_ladder_saturate(float x){
     float magnitude=fabsf(x);if(magnitude>=3.f)return copysignf(1.f,x);
     float position=magnitude*(GS_LADDER_TABLE_SIZE/3.f);
     unsigned index=(unsigned)position;float fraction=position-index;
@@ -36,7 +36,7 @@ static void gs_ladder_coefficients(GSLadderCoefficients *c,float g,float feedbac
     c->g=g;c->g2=g*g;c->g3=c->g2*g;c->g4=c->g2*c->g2;c->k=feedback;c->one_minus_g=1.f-g;
     c->inverse=1.f/(1.f+feedback*c->g4);
 }
-static float gs_ladder_process(GSLadderState *state,const GSLadderCoefficients *c,float x){
+static inline __attribute__((always_inline)) float gs_ladder_process(GSLadderState *state,const GSLadderCoefficients *c,float x){
     float s1=state->s[0]*c->one_minus_g,s2=state->s[1]*c->one_minus_g;
     float s3=state->s[2]*c->one_minus_g,s4=state->s[3]*c->one_minus_g;
     float y=(x-c->k*(c->g3*s1+c->g2*s2+c->g*s3+s4))*c->inverse;
