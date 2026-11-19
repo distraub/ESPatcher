@@ -1,0 +1,55 @@
+{
+  "installed_bank": "Sector Afterhours",
+  "slots_verified_by_exact_readback": [
+    {
+      "slot": 1,
+      "sha256": "2a2222f019888b14788859ab086478424ca59601b0e45176ff95c5b22592bfaa"
+    },
+    {
+      "slot": 2,
+      "sha256": "987f34f30dbc803415eb4d5b3fd46d0c85d052f03f1109c692ad2de2956485cd"
+    },
+    {
+      "slot": 3,
+      "sha256": "a0262bd38415a94b67ac603ba7b752b269e3b8c1077abc794c851d75fc167524"
+    },
+    {
+      "slot": 4,
+      "sha256": "9f461ce52fcad4b8d30ec2157e3b6b7adc1a2669e0c44887d9cebb6add8ec5be"
+    },
+    {
+      "slot": 5,
+      "sha256": "3f8cc0ba98b0ffbbb100d3e68c2196bf68809839d9d93ae3265359775860b65b"
+    },
+    {
+      "slot": 6,
+      "sha256": "6a6a40ba1feb108c3a2ef0d57bca4150df684d2067e973c17170d6898f9f8c73"
+    },
+    {
+      "slot": 7,
+      "sha256": "f2c4acab15db8425b013f6ed6a5339cf26861b77c59b268b0d005ad17173b569"
+    },
+    {
+      "slot": 8,
+      "sha256": "53c7c3dd08be332ef2b6260d840480e3deb87548486f9e9d038e7bf6452aaaec"
+    }
+  ],
+  "occupied_slots_backed_up": [
+    1,
+    5,
+    6,
+    7,
+    8
+  ],
+  "previously_empty_slots": [
+    2,
+    3,
+    4
+  ],
+  "original_slot_one_matches_preserved_backup": true,
+  "backup_location": "/Users/distraub/Documents/ChatGPT/Cardputer synth/Presets/UserBackups/2026-11-19/Sector-Afterhours-paced-install",
+  "native_build": "cardputer_adv_external passed",
+  "transfer_tests": "ASan/UBSan passed: all slots, CRC/hex/length/slot/overflow/CRLF/recovery",
+  "USB_pacing": "32 bytes per 25ms; initial unpaced request timed out, all slots then explicitly backed up and verified",
+  "DSP_changed": false
+}

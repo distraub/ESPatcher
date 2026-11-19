@@ -95,3 +95,21 @@ metadata alongside the binary. Stop the Mac MIDI bridge first so it does not
 hold the serial port. An SD version-6 slot-one file was exported twice from the
 physical Cardputer on 2026-11-19; both reads were identical, 204 bytes, CRC-valid.
 Preset codec/menu sanitizer tests and the external-display firmware build passed.
+
+### USB preset bank installation
+
+`Tools/install_amsynth_bank.py PORT BANK_DIRECTORY NEW_BACKUP_DIRECTORY --install`
+first exports every occupied slot (or confirms it is empty) before issuing any
+write command. Import accepts only an exact 208-byte v7 CRC-valid, semantically
+valid payload and a slot from 1–8, while notes/arp/menu are inactive. It uses the
+normal temp-file/read-validation/rename/previous-backup SD save workflow, then
+loads and compares the result. The Mac independently exports and compares each
+file byte-for-byte. Without `--install` the tool only backs up; it refuses to
+reuse a backup directory. Import is sent once, never blindly retried on timeout.
+The bank is installed per slot, not as an atomic eight-file transaction; a
+failure stops installation and all pre-install files remain in the Mac backup.
+
+`Tests/preset_transfer.cpp` covers all slots, CRC corruption, malformed hex,
+truncated payload, invalid slot, overlong input, CRLF and parser recovery under
+ASan/UBSan. Transfer is a native maintenance feature, independent of app/web
+state restore, with no change to musical DSP or the shared preset schema.
