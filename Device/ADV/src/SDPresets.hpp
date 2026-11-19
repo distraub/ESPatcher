@@ -24,6 +24,16 @@ public:
   uint8_t bytes[amsynth::presetBytes];size_t expected=f.size();size_t n=f.read(bytes,expected);f.close();
   return amsynth::decodePreset(bytes,n,preset);
  }
+ // Read exact validated file bytes for USB backup. Never creates or writes files.
+ bool exportBytes(unsigned slot,uint8_t* bytes,unsigned& count,bool& fromBackup){
+  count=0;fromBackup=false;if(!mounted_||slot>=8)return false;
+  char p[80],backup[80];path(p,slot);path(backup,slot,"bak");
+  fromBackup=!SD.exists(p);File f=SD.open(fromBackup?backup:p,FILE_READ);
+  if(!f||f.size()>amsynth::presetBytes)return false;
+  unsigned n=f.size();if(f.read(bytes,n)!=n){f.close();return false;}f.close();
+  amsynth::Preset check;if(!amsynth::decodePreset(bytes,n,check))return false;
+  count=n;return true;
+ }
  bool save(unsigned slot,const amsynth::Preset& preset){
   if(!mounted_||slot>=8)return false;
   uint8_t bytes[amsynth::presetBytes];if(!amsynth::encodePreset(preset,bytes))return false;

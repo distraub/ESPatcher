@@ -5,7 +5,7 @@
 namespace amsynth {
 struct PresetKeys {unsigned numbers=0;bool up=false,down=false,enter=false,cancel=false;};
 struct PresetMenu {
- enum Action {None,Scan,Save,Load,Verify};
+ enum Action {None,Scan,Save,Load,Verify,Export};
  bool open=false,saving=false,confirm=false;unsigned slot=0;
  std::array<bool,8> occupied{};PresetKeys previous{};Action pending=None;
  void begin(bool save){open=true;saving=save;confirm=false;previous={};pending=Scan;}

@@ -74,3 +74,24 @@ recorded there; delay and reverb remain future work.
 The current cross-platform check-in audit, feature coverage and explicit limits
 are in [PLATFORM-PARITY.md](PLATFORM-PARITY.md). Run `sh Tools/test_platform_parity.sh`
 for the combined software check-in gate.
+
+### Read-only USB preset backup
+
+The native firmware accepts `ESPATCHER PRESET EXPORT N` followed by newline, for
+slots 1–8, while playback is stopped and the preset menu is closed. It returns
+validated original SD bytes as hex, including whether the existing `.bak` file
+was the source. Export only opens files for reading; it does not save, verify by
+writing, rename, load the sound, or change SD slots. The display SPI bus is
+released/restored through the normal SD service path.
+
+With pyserial installed:
+
+```
+python3 Tools/export_amsynth_preset.py /dev/cu.usbmodemXXXX /path/to/new-backup.es1p --slot 1
+```
+
+The utility validates the CRC, refuses to overwrite its output, and writes
+metadata alongside the binary. Stop the Mac MIDI bridge first so it does not
+hold the serial port. An SD version-6 slot-one file was exported twice from the
+physical Cardputer on 2026-11-19; both reads were identical, 204 bytes, CRC-valid.
+Preset codec/menu sanitizer tests and the external-display firmware build passed.
