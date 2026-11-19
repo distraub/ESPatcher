@@ -7,6 +7,7 @@
 #include "../../Core/MIDIMap.hpp"
 #include "../AMSynthScales.hpp"
 namespace amsynth {
+constexpr unsigned presetSlotCount=64;
 struct Preset {
  std::array<float,AMSYNTH_PARAMETER_COUNT> parameters{};
  uint32_t engine=0,octave=4,scale=0,root=0,chord=0,padBase=36;

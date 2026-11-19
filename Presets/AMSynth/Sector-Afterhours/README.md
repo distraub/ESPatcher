@@ -17,7 +17,7 @@ These are editable starting points, designed from the current shared parameter c
 
 **Back up existing slots 1–8 before copying: these files use the same names and will replace those presets.**
 
-Copy the contents of `SD/` to the card root, producing:
+Copy the contents of `SD/` to the card root, including both sound files and matching `.name` sidecars, producing:
 
 `/ESPatcher/Presets/AMSynth/slot-01.es1p` through `slot-08.es1p`.
 
@@ -36,3 +36,5 @@ Use **Restore state** and select the named `.epstate` file in `App-Web/`. The fi
 `sh Tools/check_amsynth_bank.sh`
 
 `bank.json` is the human-editable patch source. Parameter defaults come from the initialized bundled module; modified parameters are validated by its real state loader. Every render test uses 48kHz host output / shared 32kHz engine for six seconds including release/delay tail, with a three-note input for the pad and arp. Feedback/resonance in this bank avoid intentional free-running self-oscillation.
+
+The current firmware supports 64 named slots, eight per page. This downloadable bank uses slots1–8; the user’s connected device instead retains their own **Liquid Motion** in slot1, with **Velvet Sub** relocated to slot9. Other bank patches remain in slots2–8. The downloadable bank remains the original eight-patch bank.

@@ -42,6 +42,14 @@ int main(){
  menu.input({});menu.input(keys);assert(menu.pending==amsynth::PresetMenu::Save);
  menu.begin(false);menu.pending=amsynth::PresetMenu::None;keys={};keys.numbers=128;menu.input(keys);assert(menu.slot==7);menu.input({});keys={};keys.enter=true;menu.input(keys);assert(menu.pending==amsynth::PresetMenu::Load);
  menu.begin(true);keys={};keys.cancel=true;menu.input(keys);assert(!menu.open&&menu.pending==amsynth::PresetMenu::None);
+ // Page navigation, local number keys, slot64 wrap and page-change confirmation.
+ menu.begin(false);menu.pending=amsynth::PresetMenu::None;menu.slot=0;keys={};keys.left=true;menu.input(keys);assert(menu.slot==56);
+ menu.input({});keys={};keys.numbers=128;menu.input(keys);assert(menu.slot==63);
+ menu.input({});keys={};keys.down=true;menu.input(keys);assert(menu.slot==0);
+ menu.input({});keys={};keys.up=true;menu.input(keys);assert(menu.slot==63);
+ menu.input({});keys={};keys.right=true;menu.input(keys);assert(menu.slot==7);
+ menu.input({});menu.confirm=true;keys={};keys.right=true;menu.input(keys);assert(menu.slot==15&&!menu.confirm);
+ menu.input({});keys={};keys.cancel=keys.enter=true;menu.input(keys);assert(!menu.open&&menu.pending==amsynth::PresetMenu::None);
  // Global's fourth menu item opens brightness and Enter returns to the menu.
  adv::Controls viaMenu;adv::Input menuInput;viaMenu.nav.go(gs::Page::Global);viaMenu.nav.menu=3;
  menuInput.navigation.enter=true;viaMenu.scan(menuInput,0,[](adv::Event){});assert(viaMenu.nav.section==4&&viaMenu.brightnessEditing);

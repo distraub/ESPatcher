@@ -78,7 +78,7 @@ for the combined software check-in gate.
 ### Read-only USB preset backup
 
 The native firmware accepts `ESPATCHER PRESET EXPORT N` followed by newline, for
-slots 1–8, while playback is stopped and the preset menu is closed. It returns
+slots 1–64, while playback is stopped and the preset menu is closed. It returns
 validated original SD bytes as hex, including whether the existing `.bak` file
 was the source. Export only opens files for reading; it does not save, verify by
 writing, rename, load the sound, or change SD slots. The display SPI bus is
@@ -101,7 +101,7 @@ Preset codec/menu sanitizer tests and the external-display firmware build passed
 `Tools/install_amsynth_bank.py PORT BANK_DIRECTORY NEW_BACKUP_DIRECTORY --install`
 first exports every occupied slot (or confirms it is empty) before issuing any
 write command. Import accepts only an exact 208-byte v7 CRC-valid, semantically
-valid payload and a slot from 1–8, while notes/arp/menu are inactive. It uses the
+valid payload and a slot from 1–64, while notes/arp/menu are inactive. It uses the
 normal temp-file/read-validation/rename/previous-backup SD save workflow, then
 loads and compares the result. The Mac independently exports and compares each
 file byte-for-byte. Without `--install` the tool only backs up; it refuses to
@@ -113,3 +113,31 @@ failure stops installation and all pre-install files remain in the Mac backup.
 truncated payload, invalid slot, overlong input, CRLF and parser recovery under
 ASan/UBSan. Transfer is a native maintenance feature, independent of app/web
 state restore, with no change to musical DSP or the shared preset schema.
+
+### Named SD library: 64 slots
+
+Ctrl+L / Ctrl+S opens a library of 64 slots, eight visible per page. Left/right
+(or comma/slash) changes page; 1–8 selects a row on that page. Up/down advances
+one slot across page boundaries. Enter loads/saves, with a second confirmation
+before replacing an occupied slot; Escape cancels. The header shows the absolute
+slot range, and each row shows the absolute slot number and its name.
+
+Names are up to 32 printable ASCII characters, stored in optional `slot-NN.name`
+sidecars: four-byte little-endian fingerprint (the sound file's stored CRC), then
+33 bytes containing a zero-terminated name. Sound formats v1–v7 are unchanged.
+Missing/stale/invalid names fall back to Saved. Saving an edit to a named slot
+rebinds its name to the new fingerprint; a name-write failure reports separately
+from successful sound saving. Copy both `.es1p` and `.name` files when installing
+named banks manually. Sidecars use temp/read-verify/backup/rename writes.
+
+To name slots over USB without modifying their sounds:
+
+```
+python3 Tools/name_amsynth_presets.py PORT '1=Liquid Motion' '9=Velvet Sub'
+```
+
+New empty slots remain available; no empty slots are prepopulated. The physical
+device accepted a read of slot64, and installed names were read back from SD and
+verified. The actual 320x240 software-canvas menu was rendered and visually
+checked. These SD browsing/storage features remain hardware-specific; app/web
+continue to use named `.epstate` files for portable states.

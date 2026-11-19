@@ -266,7 +266,7 @@ static adv::Input input(){
     if(presetMenu.open){
         presetWasOpen=true;amsynth::PresetKeys k;
         if(!keys.ctrl)for(unsigned i=0;i<8;i++)if(key(char('1'+i)))k.numbers|=1u<<i;
-        k.up=keys.up||key(';');k.down=keys.down||key('.');k.enter=keys.enter;
+        k.up=keys.up||key(';');k.down=keys.down||key('.');k.left=keys.left||key(',');k.right=keys.right||key('/');k.enter=keys.enter;
         k.cancel=keys.esc||keys.backspace||key('`');presetMenu.input(k);dirty=true;
         state.notes.fill(false);return state;
     }
@@ -308,7 +308,7 @@ static adv::Input input(){
     const char pageKeys[]={'c','v','b','n','m','l','r'};
     for(int page=0;page<7;page++)if(key(pageKeys[page]))nav.pageKey=page;
     bool functions[]={keys.f1,keys.f2,keys.f3,keys.f4,keys.f5,keys.f6,keys.f7,keys.f8};
-    for(unsigned slot=0;slot<8;slot++)if(key(char('1'+slot))||key("!@#$%^&*"[slot])||functions[slot])nav.numbers|=1u<<slot;
+    for(unsigned slot=0;slot<amsynth::presetSlotCount;slot++)if(key(char('1'+slot))||key("!@#$%^&*"[slot])||functions[slot])nav.numbers|=1u<<slot;
     if(keys.opt&&!keys.fn){
         for(int slot=0;slot<4;slot++)if(nav.numbers&(1u<<slot)){state.chordSelect=slot;break;}
         nav.numbers=0;
@@ -406,14 +406,15 @@ static void presetStatus(const char* text){
     if(!usbHostSelected&&Serial)Serial.printf("Preset: %s\n",text);
 }
 static unsigned exportSlot=0,importSlot=0;
-static amsynth::Preset importPreset;
+static amsynth::Preset importPreset;static char importName[33]{};
 static void presetSerialByte(uint8_t byte){
     static amsynth::PresetTransfer transfer;
     auto transferCommand=transfer.feed(byte);
-    if(transferCommand==amsynth::PresetTransfer::Export||transferCommand==amsynth::PresetTransfer::Import){
+    if(transferCommand==amsynth::PresetTransfer::Export||transferCommand==amsynth::PresetTransfer::Import||transferCommand==amsynth::PresetTransfer::Name){
         if(!presetMenu.open&&presetMenu.pending==amsynth::PresetMenu::None&&!voiceCount.load()&&controls.parameters[8]<.5f){
             if(transferCommand==amsynth::PresetTransfer::Export){exportSlot=transfer.slot;presetMenu.pending=amsynth::PresetMenu::Export;}
-            else{importSlot=transfer.slot;importPreset=transfer.preset;presetMenu.pending=amsynth::PresetMenu::Import;}
+            else if(transferCommand==amsynth::PresetTransfer::Import){importSlot=transfer.slot;importPreset=transfer.preset;presetMenu.pending=amsynth::PresetMenu::Import;}
+            else{importSlot=transfer.slot;memcpy(importName,transfer.name,sizeof importName);presetMenu.pending=amsynth::PresetMenu::Name;}
         }else presetStatus("Stop playback before transfer");
     }
 
@@ -436,25 +437,26 @@ static void servicePresets(){
     externalDisplay.suspendForSD();
 #endif
     uint8_t exported[amsynth::presetBytes]{};unsigned exportCount=0;bool exportBackup=false,exportPresent=false;
-    bool ok=false,mounted=false;amsynth::Preset loaded;bool testOccupied=false;int verificationSlot=-1;
+    bool ok=false,mounted=false,nameFailed=false;amsynth::Preset loaded;bool testOccupied=false;int verificationSlot=-1;
     const auto started=millis();
     {
         adv::SDPresets store(M5Cardputer.Display);mounted=store.mounted();
         if(mounted){
-            if(action==amsynth::PresetMenu::Scan){for(unsigned i=0;i<8;i++)presetMenu.occupied[i]=store.exists(i);ok=true;}
-            else if(action==amsynth::PresetMenu::Save)ok=store.save(presetMenu.slot,currentPreset());
+            if(action==amsynth::PresetMenu::Scan){for(unsigned i=0;i<amsynth::presetSlotCount;i++){presetMenu.occupied[i]=store.exists(i);presetMenu.names[i].fill(0);if(presetMenu.occupied[i])store.getName(i,presetMenu.names[i].data());}ok=true;}
+            else if(action==amsynth::PresetMenu::Save){ok=store.save(presetMenu.slot,currentPreset());if(ok&&presetMenu.names[presetMenu.slot][0])nameFailed=!store.setName(presetMenu.slot,presetMenu.names[presetMenu.slot].data());}
             else if(action==amsynth::PresetMenu::Load)ok=store.load(presetMenu.slot,loaded);
             else if(action==amsynth::PresetMenu::Export){exportPresent=store.exists(exportSlot);ok=store.exportBytes(exportSlot,exported,exportCount,exportBackup);}
+            else if(action==amsynth::PresetMenu::Name){char verified[33];ok=store.setName(importSlot,importName)&&store.getName(importSlot,verified)&&!strcmp(verified,importName);}
             else if(action==amsynth::PresetMenu::Import){
                 amsynth::Preset verified;ok=store.save(importSlot,importPreset)&&store.load(importSlot,verified)&&samePreset(importPreset,verified);
             }
             else if(action==amsynth::PresetMenu::Verify){
-                for(int slot=7;slot>=0;slot--)if(!store.exists(slot)){verificationSlot=slot;break;}
+                for(int slot=int(amsynth::presetSlotCount)-1;slot>=0;slot--)if(!store.exists(slot)){verificationSlot=slot;break;}
                 testOccupied=verificationSlot<0;
                 if(!testOccupied){
                     // Validate existing files read-only before using an empty slot.
                     bool existingValid=true;amsynth::Preset read;
-                    for(unsigned slot=0;slot<8;slot++)if(store.exists(slot)){
+                    for(unsigned slot=0;slot<amsynth::presetSlotCount;slot++)if(store.exists(slot)){
                         bool valid=store.load(slot,read);existingValid=existingValid&&valid;
                         if(!usbHostSelected&&Serial)Serial.printf("Preset existing slot=%u readable=%u osc2_mix=%.3f\n",slot+1,unsigned(valid),valid?read.parameters[24]:0);
                     }
@@ -481,6 +483,10 @@ static void servicePresets(){
         else presetStatus("Preset export failed / SD unchanged");
         return;
     }
+    if(action==amsynth::PresetMenu::Name){
+        if(!usbHostSelected&&Serial)Serial.printf("ESPATCHER PRESET NAME slot=%u ok=%u name=%s\n",importSlot+1,unsigned(ok),ok?importName:"");
+        presetStatus(ok?"Preset named":"Preset naming failed");return;
+    }
     if(action==amsynth::PresetMenu::Import){
         if(!usbHostSelected&&Serial)Serial.printf("ESPATCHER PRESET IMPORT slot=%u ok=%u\n",importSlot+1,unsigned(ok));
         presetStatus(ok?"Preset imported / verified":"Preset import failed / check SD");return;
@@ -501,7 +507,8 @@ static void servicePresets(){
         performanceSavePending=true;
     }
     presetMenu.open=false;char message[48];
-    if(action==amsynth::PresetMenu::Verify)snprintf(message,sizeof message,"SD verified / current sound in slot %d",verificationSlot+1);
+    if(nameFailed)snprintf(message,sizeof message,"Preset saved / name failed");
+    else if(action==amsynth::PresetMenu::Verify)snprintf(message,sizeof message,"SD verified / current sound in slot %d",verificationSlot+1);
     else snprintf(message,sizeof message,"Preset %u %s",presetMenu.slot+1,action==amsynth::PresetMenu::Save?"saved":"loaded");
     presetStatus(message);
 }

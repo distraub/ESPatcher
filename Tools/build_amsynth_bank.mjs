@@ -18,6 +18,8 @@ for(const [i,patch] of bank.entries()){
  const sd=Buffer.alloc(208);sd.write('ES1AMPR7');sd.writeUInt32LE(7,8);canonical.copy(sd,12,4,172);
  [patch.engine,patch.octave,0,0,0,36].forEach((v,j)=>sd.writeUInt32LE(v,180+j*4));sd.writeUInt32LE(crc(sd.subarray(0,204)),204);
  fs.writeFileSync(`${dir}/SD/ESPatcher/Presets/AMSynth/slot-${String(i+1).padStart(2,'0')}.es1p`,sd);
+ const label=Buffer.alloc(37);label.writeUInt32LE(sd.readUInt32LE(204));label.write(patch.name.slice(3),4,'ascii');
+ fs.writeFileSync(`${dir}/SD/ESPatcher/Presets/AMSynth/slot-${String(i+1).padStart(2,'0')}.name`,label);
  // Render offline at a real host rate; include attack, release and delay tails.
  if(patch.arp)e.ep_event(4,0xfa,0,0);
  let peak=0,sum=0,count=0,energy=0;

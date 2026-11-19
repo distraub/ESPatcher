@@ -2,7 +2,7 @@
 import argparse, pathlib, re, time, zlib, hashlib, struct, json
 import serial
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('port');p.add_argument('output',type=pathlib.Path);p.add_argument('--slot',type=int,choices=range(1,9),default=1)
+p.add_argument('port');p.add_argument('output',type=pathlib.Path);p.add_argument('--slot',type=int,choices=range(1,65),default=1)
 a=p.parse_args()
 if a.output.exists():p.error('output already exists; choose a new backup path')
 s=serial.Serial();s.port=a.port;s.baudrate=115200;s.timeout=.25;s.dtr=False;s.rts=False;s.open()

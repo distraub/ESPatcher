@@ -1,0 +1,13 @@
+{
+  "slot1_name": "Liquid Motion",
+  "slot1_original_sound_unchanged": true,
+  "slot1_sha256": "9889a507818c53fe7b53a7adcf4eef9011c4db62f26cb4d39729fa103941aa95",
+  "slots2_through8_names_verified": true,
+  "slot9_name": "Velvet Sub",
+  "slot9_was_empty": true,
+  "slot9_exact_readback_verified": true,
+  "slot64_read_confirmed_empty": true,
+  "slot_capacity": 64,
+  "menu_native_pixel_preview": "validated",
+  "native_menu_and_transfer_sanitizers": "passed"
+}

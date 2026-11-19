@@ -2,6 +2,7 @@
 #pragma once
 #include "SDStartupCheck.hpp"
 #include "../../../Firmware/AMSynth/Preset.hpp"
+#include "../../../Firmware/AMSynth/PresetName.hpp"
 namespace adv {
 class SDPresets {
  SPIClass spi_;
@@ -16,7 +17,7 @@ public:
  bool mounted()const{return mounted_;}
  bool exists(unsigned slot){char p[80],backup[80];path(p,slot);path(backup,slot,"bak");return mounted_&&(SD.exists(p)||SD.exists(backup));}
  bool load(unsigned slot,amsynth::Preset& preset){
-  if(!mounted_||slot>=8)return false;
+  if(!mounted_||slot>=amsynth::presetSlotCount)return false;
   char p[80],backup[80];path(p,slot);path(backup,slot,"bak");
   // Interrupted replacement may leave only the previous good backup.
   File f=SD.open(SD.exists(p)?p:backup,FILE_READ);
@@ -26,7 +27,7 @@ public:
  }
  // Read exact validated file bytes for USB backup. Never creates or writes files.
  bool exportBytes(unsigned slot,uint8_t* bytes,unsigned& count,bool& fromBackup){
-  count=0;fromBackup=false;if(!mounted_||slot>=8)return false;
+  count=0;fromBackup=false;if(!mounted_||slot>=amsynth::presetSlotCount)return false;
   char p[80],backup[80];path(p,slot);path(backup,slot,"bak");
   fromBackup=!SD.exists(p);File f=SD.open(fromBackup?backup:p,FILE_READ);
   if(!f||f.size()>amsynth::presetBytes)return false;
@@ -34,8 +35,28 @@ public:
   amsynth::Preset check;if(!amsynth::decodePreset(bytes,n,check))return false;
   count=n;return true;
  }
+ bool getName(unsigned slot,char* name){
+  name[0]=0;uint8_t preset[amsynth::presetBytes],data[amsynth::presetNameBytes];unsigned n;bool backup;
+  if(!exportBytes(slot,preset,n,backup))return false;
+  char p[80];path(p,slot,"name");File f=SD.open(p,FILE_READ);
+  if(!f||f.size()!=sizeof data||f.read(data,sizeof data)!=sizeof data)return false;f.close();
+  return amsynth::decodePresetName(data,sizeof data,amsynth::presetGet(preset+n-4),name);
+ }
+ bool setName(unsigned slot,const char* name){
+  uint8_t preset[amsynth::presetBytes],data[amsynth::presetNameBytes];unsigned n;bool backup;
+  if(!exportBytes(slot,preset,n,backup)||!amsynth::encodePresetName(amsynth::presetGet(preset+n-4),name,data))return false;
+  char final[80],temp[80],old[80];path(final,slot,"name");path(temp,slot,"ntmp");path(old,slot,"nbak");
+  if(SD.exists(temp)&&!SD.remove(temp))return false;
+  File f=SD.open(temp,FILE_WRITE);if(!f)return false;
+  bool ok=f.write(data,sizeof data)==sizeof data;f.flush();f.close();
+  uint8_t check[sizeof data];File verify=SD.open(temp,FILE_READ);
+  ok=ok&&verify&&verify.size()==sizeof data&&verify.read(check,sizeof check)==sizeof check&&!memcmp(data,check,sizeof check);if(verify)verify.close();if(!ok)return false;
+  bool had=SD.exists(final);if(had&&SD.exists(old)&&!SD.remove(old))return false;
+  if(had&&!SD.rename(final,old))return false;
+  if(!SD.rename(temp,final)){if(had)SD.rename(old,final);return false;}return true;
+ }
  bool save(unsigned slot,const amsynth::Preset& preset){
-  if(!mounted_||slot>=8)return false;
+  if(!mounted_||slot>=amsynth::presetSlotCount)return false;
   uint8_t bytes[amsynth::presetBytes];if(!amsynth::encodePreset(preset,bytes))return false;
   for(auto dir:{"/ESPatcher","/ESPatcher/Presets","/ESPatcher/Presets/AMSynth"})if(!SD.exists(dir)&&!SD.mkdir(dir))return false;
   char final[80],temp[80],backup[80];path(final,slot);path(temp,slot,"tmp");path(backup,slot,"bak");

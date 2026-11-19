@@ -122,3 +122,7 @@ the ongoing development session; staging tracked diffs alone would omit required
 sources. Local `.pio`, build products, signing-local configuration and the
 component-manager `.orig` backup are excluded. CAD work is in the separate
 Cardputer-synth workspace and is not an app/runtime dependency.
+
+## Later hardware-library update, 2026-11-19
+
+The SD library now supports 64 named slots in eight pages, retaining the same sound file formats. This supersedes the earlier eight-slot UI limit noted above. USB read/write/name maintenance and sidecars are hardware storage features; no app/web musical DSP, controls or portable-state schema changed. See `docs/validation/amsynth-names-64slots-2026-11-19.json`.
