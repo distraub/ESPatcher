@@ -1,3 +1,4 @@
+#include "PhysicalKeyNumbers.hpp"
 #include "../../../Firmware/AMSynth/PresetTransfer.hpp"
 #include <Arduino.h>
 #include <Preferences.h>
@@ -307,8 +308,8 @@ static adv::Input input(){
     auto &nav=state.navigation;
     const char pageKeys[]={'c','v','b','n','m','l','r'};
     for(int page=0;page<7;page++)if(key(pageKeys[page]))nav.pageKey=page;
-    bool functions[]={keys.f1,keys.f2,keys.f3,keys.f4,keys.f5,keys.f6,keys.f7,keys.f8};
-    for(unsigned slot=0;slot<amsynth::presetSlotCount;slot++)if(key(char('1'+slot))||key("!@#$%^&*"[slot])||functions[slot])nav.numbers|=1u<<slot;
+    std::array<bool,8> functions={keys.f1,keys.f2,keys.f3,keys.f4,keys.f5,keys.f6,keys.f7,keys.f8};
+    nav.numbers=adv::physicalKeyNumbers(functions,[](char c){return key(c);});
     if(keys.opt&&!keys.fn){
         for(int slot=0;slot<4;slot++)if(nav.numbers&(1u<<slot)){state.chordSelect=slot;break;}
         nav.numbers=0;

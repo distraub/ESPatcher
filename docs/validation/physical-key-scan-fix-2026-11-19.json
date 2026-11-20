@@ -1,0 +1,15 @@
+{
+  "root_cause": "64-slot SD count accidentally used for eight-entry physical function-key/shift-symbol arrays",
+  "fix": "physical scan bound to std::array<bool,8>, independent of SD capacity",
+  "regression_checks": [
+    "number and shifted symbol mappings",
+    "all 256 F-key combinations",
+    "modifier-only and unrelated keys yield no physical control numbers",
+    "Tab selection advances",
+    "native controls/MIDI/ownership/USB/chord/transfer sanitizer tests"
+  ],
+  "native_firmware_build": "passed",
+  "flash_hash_verification": "passed",
+  "Liquid_Motion_slot1_bytes_unchanged": true,
+  "physical_key_press_confirmation": "awaiting user"
+}
