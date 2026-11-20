@@ -12,7 +12,7 @@ struct MIDIMap {
     std::array<std::atomic<uint32_t>,count> entries{};
     std::atomic<int> learning{-1};
     std::atomic<uint32_t> revision{0};
-    static bool allowed(unsigned cc){return cc<120&&cc!=0&&cc!=6&&cc!=32&&cc!=38&&cc!=64&&(cc<96||cc>101);}
+    static bool allowed(unsigned cc){return cc<120&&cc!=6&&cc!=38&&cc!=64&&(cc<96||cc>101);}
     static uint32_t pack(unsigned address,unsigned channel,unsigned cc){return ((address+1)<<11)|(channel<<7)|cc;}
     static bool valid(uint32_t entry){return !entry||((entry>>11)>=1&&(entry>>11)<=AMSYNTH_PARAMETER_COUNT&&allowed(entry&127)&&(entry>>17)==0);}
     uint32_t mapping(unsigned address)const{for(auto &cell:entries){auto e=cell.load();if(e>>11==address+1)return e;}return 0;}

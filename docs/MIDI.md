@@ -294,3 +294,13 @@ learn-without-movement, channels, sync/disabled routing, saved-state rejection
 and upgrades. Shared native/WASM pixel tests include the mode row, page-knob
 learn overlay and mapped page. Physical controller learning still needs an
 actual controller/connection; Bluetooth MIDI support is not added by this mode.
+
+### Bank-select controller numbers are learnable
+
+AMSynth does not implement bank selection, so CC0 and CC32 are now available for
+explicit MIDI Learn in both Parameter and Page Knobs modes. They do nothing
+unless mapped; existing assignments and state formats are unchanged. This
+supports controllers such as the JP-1 whose knobs send CC32. Other exclusions
+are unchanged. Tests cover capture without an initial parameter change, routing,
+channel isolation, and saved-map restoration for CC0/32 in Analog, FM and
+Cardputer modules, plus native routing and legacy MIDI regression checks.

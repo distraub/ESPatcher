@@ -1,0 +1,18 @@
+{
+  "change": "explicit CC0 and CC32 MIDI Learn permitted; no bank-select operation",
+  "modes": [
+    "Parameter",
+    "Page Knobs"
+  ],
+  "native_routing_regressions": "passed under ASan/UBSan",
+  "portable_modules": "all three passed CC0/32 capture, routing, channel and state tests",
+  "all_six_runtime_AU_browser_worklet_checks": "passed",
+  "native_WASM_frame_parity": "passed",
+  "native_firmware_build": "passed",
+  "Mac_and_iOS_app_AU_builds": "passed, all bundled bytes match",
+  "Mac_delivery_app_signature": "verified",
+  "hardware_flash": "passed, hash verified",
+  "SD_presets_modified": false,
+  "physical_JP1_message_observed": "channel1 CC32 mirrored on JP-1 ports1 and2",
+  "Liquid_Motion_slot1_bytes_unchanged": true
+}

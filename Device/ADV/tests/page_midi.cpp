@@ -7,6 +7,11 @@ int main(){
  fixed.learning=3;unsigned a=0;assert(!fixed.receive(0,74,100,a,v));auto original=fixed.mapping(3);
  m.learning=0;assert(!m.receive(0,64,100,slot)&&m.learning==0);assert(!m.receive(0,74,100,slot)&&m.learning==-1);
  assert(m.receive(0,74,127,slot)&&slot==0);assert(!m.receive(1,74,100,slot));assert(fixed.mapping(3)==original);
+ for(unsigned cc:{0u,32u}){
+  gs::PageMIDIMap page;gs::MIDIMap parameter;unsigned target=99;float value=-1;
+  parameter.learning=3;assert(!parameter.receive(0,cc,41,target,value));assert(parameter.receive(0,cc,127,target,value)&&target==3&&value==16000);assert(gs::MIDIMap::valid(parameter.mapping(3)));
+  page.learning=0;assert(!page.receive(0,cc,41,target));assert(page.receive(0,cc,127,target)&&target==0);assert(gs::PageMIDIMap::valid(page.entries[0]));assert(!page.receive(1,cc,127,target));
+ }
  adv::Controls c;c.nav.go(gs::Page::Home);assert(c.pageMIDIAddress(slot)==3);c.nav.go(gs::Page::OSC);assert(c.pageMIDIAddress(slot)==0);
  c.nav.go(gs::Page::LFO);assert(c.pageMIDIAddress(0)==18);assert(c.pageMIDIAddress(1)==17);c.parameters[16]=0;assert(c.pageMIDIAddress(1)==6);
  c.nav.go(gs::Page::FX);assert(c.pageMIDIAddress(0)==28);c.parameters[39]=1;assert(c.pageMIDIAddress(0)==40&&c.pageMIDIAddress(7)==-1);

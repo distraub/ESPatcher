@@ -19,5 +19,13 @@ for(const file of ['00-amsynth','amsynth-fm','amsynth-cardputer']){
  const corrupt=Buffer.from(snapshot);corrupt.writeInt32LE(2,172+18*4);assert.equal(load(corrupt),0);corrupt.writeInt32LE(1,172+18*4);corrupt.writeUInt32LE(0xffff,172+19*4);assert.equal(load(corrupt),0);
  // Older state versions ignore optional reserved settings and start with no page map.
  const old=Buffer.alloc(4+41*4+160);old.writeUInt32LE(0x414d0008);snapshot.copy(old,4,4,168);snapshot.copy(old,168,172,332);assert.equal(load(old),1);assert.equal(setting(18),0);for(let i=19;i<23;i++)assert.equal(setting(i),0);
+ // JP-1's bank-select-numbered knobs are explicit user mappings, not bank commands.
+ for(const number of [0,32]){
+  e.ep_init(48000);key('1',8);cc(number,41);assert.equal(p(3),5000);cc(number,0);assert.equal(p(3),80);
+  let fixedSaved=save();assert.equal(load(fixedSaved),1);cc(number,127);assert.equal(p(3),14400);
+  toggle();key('c');key('1',8);cc(number,41);assert.equal(p(3),14400);key('b');cc(number,64);assert.equal(p(0),file==='amsynth-fm'?1:3);
+  let pageSaved=save();assert.equal(load(pageSaved),1);cc(number,0);assert.equal(p(0),0);cc(number,127,1);assert.equal(p(0),0);
+  toggle();key('b');cc(number,0);assert.equal(p(3),80);
+ }
  console.log(`${file}: page MIDI learn, no initial jump, exact channels, inactive/sync/scale routing, separate maps, persistence and legacy/corrupt state checks passed`);
 }
