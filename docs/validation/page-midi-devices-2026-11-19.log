@@ -1,0 +1,49 @@
+AMSynth: audio, display, panic, state round trip passed
+AMSynth - Cardputer ADV: audio, display, panic, state round trip passed
+AMSynth FM: audio, display, panic, state round trip passed
+Device Monitor: audio, display, panic, state round trip passed
+GlitchDrums: audio, display, panic, state round trip passed
+Sector ES-1 Device Monitor: audio, display, panic, state round trip passed
+Fuel, invalid PCM/frame pointers, nonfinite audio: fail closed passed
+Generic host: switch preservation, raw inputs, snapshot ownership passed
+AMSynth: headless AU audio, opaque fullState restore passed
+AMSynth FM: headless AU audio, opaque fullState restore passed
+AMSynth - Cardputer ADV: headless AU audio, opaque fullState restore passed
+Device Monitor: headless AU audio, opaque fullState restore passed
+Sector ES-1 Device Monitor: headless AU audio, opaque fullState restore passed
+GlitchDrums: headless AU audio, opaque fullState restore passed
+Bundled AU: default guest starts before any editor, with guest-provided controls
+AMSynth: browser WASM audio/feedback/state passed
+AMSynth FM: browser WASM audio/feedback/state passed
+AMSynth - Cardputer ADV: browser WASM audio/feedback/state passed
+Device Monitor: browser WASM audio/feedback/state passed
+Sector ES-1 Device Monitor: browser WASM audio/feedback/state passed
+GlitchDrums: browser WASM audio/feedback/state passed
+GlitchDrums: all 16 pad labels match selected lanes; Option+1–8 voice selection passed
+GlitchDrums: 16 step toggles, sequence-family navigation and pad ownership passed
+GlitchDrums: letter shortcuts match Home/Global/Voice/LFO/FX cycles and remembered pages
+GlitchDrums: Fn aliases match Home/Global/Voice/LFO/FX cycles and remembered pages
+AMSynth: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth FM: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth - Cardputer ADV: actual worklet snapshots/audio and mismatched-profile rejection passed
+Device Monitor: actual worklet snapshots/audio and mismatched-profile rejection passed
+Sector ES-1 Device Monitor: actual worklet snapshots/audio and mismatched-profile rejection passed
+GlitchDrums: actual worklet snapshots/audio and mismatched-profile rejection passed
+AMSynth presets: round-trip, corruption/semantic rejection, overwrite confirmation, and brightness isolation passed
+Oscillator 2: pitch, semitone/fine tuning, four-voice waveform/resonance bounds and note release passed
+Waveshapes: finite bounds, zero DC, noise independence and triangle alias reduction (-9.8 dB at tested folded harmonic) passed
+Dirty delay: bit-exact bypass, timed repeats, self-oscillation (473 crossings/s), panic/rearm, feedback/time-sweep bounds passed
+ADSR: attack peak, decay timing, held sustain, timed release, zero sustain and voice release passed
+Arp swing: straight timing, alternating intervals, proportional gates, fractional tempo stability, phase-preserving edits and transport reset passed
+Oscillator 2: web control routing, signed tuning, state round-trip/v3 upgrade, scale/root retention and MIDI learn passed
+Waveshapes: all seven waves on both Analog oscillators, state round-trip, and safe FM ratio/wave-2 switching passed
+OSC shaping: pulse-width offset, PWM depth, fold routing/state and previous v4 state upgrade passed
+Dirty FX/ADSR: page routes, controls/state, extended MIDI learn, autonomous filter tone, bounded output and panic silence passed
+Portable state v3-v8 upgrades: full-sustain ADSR defaults and bypassed new FX passed
+00-amsynth: page MIDI learn, no initial jump, exact channels, inactive/sync/scale routing, separate maps, persistence and legacy/corrupt state checks passed
+amsynth-fm: page MIDI learn, no initial jump, exact channels, inactive/sync/scale routing, separate maps, persistence and legacy/corrupt state checks passed
+amsynth-cardputer: page MIDI learn, no initial jump, exact channels, inactive/sync/scale routing, separate maps, persistence and legacy/corrupt state checks passed
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+AMSynth: native C++ and browser WASM produce identical framebuffer hashes for Home/Global/scale/browser/LFO/Osc/Arp
+Architecture: active hosts contain no instrument-specific dispatch or UI

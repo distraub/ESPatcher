@@ -119,3 +119,5 @@ is now available in Apple app/AU editors as well as the browser.
 ### AMSynth preset bank
 
 [Sector Afterhours](Presets/AMSynth/Sector-Afterhours/README.md) supplies eight editable Analog/FM patches as hardware SD slots and app/web state files. Back up existing SD slots before copying. Rebuild with `node Tools/build_amsynth_bank.mjs`; verify hardware files with `sh Tools/check_amsynth_bank.sh`.
+
+AMSynth also offers optional **Global → MIDI Learn → Page Knobs**, learning eight controller positions once for the active page while retaining fixed parameter mappings separately. See [MIDI](docs/MIDI.md).

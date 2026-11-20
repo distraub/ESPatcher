@@ -1,0 +1,48 @@
+{
+  "feature": "optional page-following MIDI learn",
+  "default_mode": "Parameter",
+  "existing_fixed_map_preserved": true,
+  "page_assignments": 8,
+  "portable_state_bytes": 332,
+  "native_controls_and_MIDI_tests": "passed",
+  "all_six_instrument_runtime_AU_browser_worklet_tests": "passed",
+  "all_three_AMSynth_page_MIDI_tests": "passed",
+  "native_WASM_pixel_parity": "passed both profiles and FM, includes new mode/overlay",
+  "Mac_and_iOS_app_AU_builds": "passed, module bytes verified",
+  "native_firmware_build": "passed",
+  "hardware_install": "passed, application flash hash verified",
+  "physical_controller_test": "not performed",
+  "SD_sound_files_changed": false,
+  "log_digests": {
+    "native-final": {
+      "sha256": "f299966a8d6ef31e5ef17cbe7e66985fab34bae223431c359a5dadcd45c7259c",
+      "bytes": 1436
+    },
+    "devices-final": {
+      "sha256": "6e961e9cce611ef6c08f13b13748a34b692931df478b40ef00d835b5b997cded",
+      "bytes": 4415
+    },
+    "statefiles": {
+      "sha256": "ef0aa185b74cff67851898b657d24c5bdaaaff1b316ed65042773c1c99fdbf02",
+      "bytes": 237
+    },
+    "firmware-final": {
+      "sha256": "1a3fb945c5291663be8ec8ce832b9d706aebedd3a82d4a73aa260db59314cfa6",
+      "bytes": 5199
+    },
+    "mac-final": {
+      "sha256": "9b9ecd3c8408546a065bef4dca4a7d87d94312e67992382a53c5a4195fa36c2d",
+      "bytes": 14045
+    },
+    "ios-final": {
+      "sha256": "9fea6637b92f12a6b08f75529000b6b2f8a1a37fe7bffbf3a687a32f4815d06b",
+      "bytes": 10083
+    },
+    "bank-codec": {
+      "sha256": "cd6700ff8f670f38ce438fc8a99df752586b9ef3f0b08d2aafefa177e0376d70",
+      "bytes": 808
+    }
+  },
+  "Liquid_Motion_slot1_bytes_unchanged": true,
+  "legacy_navigation_and_keyboard_tests": "passed"
+}

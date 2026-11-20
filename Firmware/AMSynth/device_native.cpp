@@ -1,3 +1,4 @@
+#include "../../Core/PageMIDIMap.hpp"
 // AMSynth portable device: hardware controls, MIDI ownership, DSP, and UI. MIT.
 #include "../../Runtime/device.h"
 #include "../../Runtime/SoftwareCanvas.hpp"
@@ -19,7 +20,7 @@ API(analog) API(bell)
 namespace {
 struct Engine{void(*init)(uint32_t);void(*note)(uint32_t,uint32_t);void(*parameter)(uint32_t,float);void(*panic)();float*(*render)(uint32_t);uint32_t(*voices)();uint32_t(*arp)();uint32_t(*lfo)();};
 const Engine engines[]={{analog_init,analog_note,analog_parameter,analog_panic,analog_render,analog_active_voices,analog_arp_status,analog_lfo_status},{bell_init,bell_note,bell_parameter,bell_panic,bell_render,bell_active_voices,bell_arp_status,bell_lfo_status}};
-amsynth::DirtyDelay dirtyDelay;adv::Controls controls;adv::IncomingPerformance incoming,pads;gs::MIDIMap midi;gs::Scope scope;
+amsynth::DirtyDelay dirtyDelay;adv::Controls controls;adv::IncomingPerformance incoming,pads;gs::MIDIMap midi;gs::PageMIDIMap pageMIDI;gs::Scope scope;
 amsynth::UIFrame frame{controls};EPFeedback feedback{};uint16_t pixels[EP_WIDTH*EP_HEIGHT];uint8_t state[EP_STATE_MAX];
 #if EP_WIDTH==320
 uint16_t companionPixels[240*135];
@@ -44,7 +45,7 @@ adv::Input input(){adv::Input i;bool fn=modifiers&EP_FN,opt=modifiers&EP_OPT,ctr
  nav.fn=fn;nav.fine=nav.reverse=modifiers&EP_SHIFT;nav.tab=key(EP_TAB);nav.enter=key(EP_ENTER);nav.escape=key(EP_ESCAPE)||key(EP_BACKSPACE)||key('`');
  nav.left=key(EP_LEFT)||key(',');nav.right=key(EP_RIGHT)||key('/');nav.up=key(EP_UP)||key(';');nav.down=key(EP_DOWN)||key('.');return i;
 }
-void scan(){controls.scan(input(),now,emit);}
+void scan(){bool before=controls.midiKnobMode;controls.scan(input(),now,emit);if(before!=controls.midiKnobMode){midi.learning=-1;pageMIDI.learning=-1;}}
 int binding(unsigned slot){int a=adv::Controls::binding(controls.nav.page,int(slot),controls.parameters[39]>=.5f);return a==17&&controls.parameters[16]<.5f?6:a;}
 void set(unsigned a,float value){if(a==19)controls.scale=std::clamp(int(value),0,amsynth::Scale::count-1);else if(a==20)controls.root=std::clamp(int(value),0,11);else if(a<AMSYNTH_PARAMETER_COUNT){if(a==3)value=std::min(value,adv::sampleRate*.45f);value=std::min(value,amsynth_parameter_max(a,controls.instrument));controls.parameters[a]=value;emit({adv::Kind::Parameter,uint8_t(a),value});}}
 void panic(){controls.silence(input(),emit);controls.parameters[8]=0;emit({adv::Kind::Parameter,8,0});}
@@ -67,20 +68,20 @@ void format(unsigned a,char* out,unsigned n){float v=controls.parameters[std::mi
 }
 }
 extern "C" uint32_t ep_version(){return 2;}
-extern "C" void ep_init(uint32_t rate){hostRate=rate;controls=adv::Controls{};dirtyDelay.reset(adv::sampleRate);controls.instrument=controls.nav.instrument=INSTRUMENT;controls.nav.theme=controls.nav.savedTheme=controls.nav.themeBefore=controls.theme;incoming.clear();pads.clear();for(auto&e:midi.entries)e.store(0);midi.learning=-1;memset(held,0,sizeof held);memset(padHeld,0,sizeof padHeld);modifiers=now=0;padLearn=false;discardBlock();for(auto&e:engines)e.init(adv::sampleRate);for(unsigned i=0;i<AMSYNTH_PARAMETER_COUNT;i++)engines[controls.instrument].parameter(i,controls.parameters[i]);}
+extern "C" void ep_init(uint32_t rate){hostRate=rate;controls=adv::Controls{};dirtyDelay.reset(adv::sampleRate);controls.instrument=controls.nav.instrument=INSTRUMENT;controls.nav.theme=controls.nav.savedTheme=controls.nav.themeBefore=controls.theme;incoming.clear();pads.clear();for(auto&e:midi.entries)e.store(0);midi.learning=-1;for(auto&e:pageMIDI.entries)e=0;pageMIDI.learning=-1;memset(held,0,sizeof held);memset(padHeld,0,sizeof padHeld);modifiers=now=0;padLearn=false;discardBlock();for(auto&e:engines)e.init(adv::sampleRate);for(unsigned i=0;i<AMSYNTH_PARAMETER_COUNT;i++)engines[controls.instrument].parameter(i,controls.parameters[i]);}
 extern "C" void ep_event(uint32_t type,uint32_t a,uint32_t b,uint32_t c){
  if(type==EP_PANIC){panic();return;}
  if(type==EP_MODIFIERS){modifiers=a&31;scan();return;}
  if(type==EP_KEY&&a<272){modifiers=c;bool edge=b&&!held[a];held[a]=b;
-  if(edge&&(c&EP_CTRL)&&!(c&(EP_FN|EP_OPT))){if(a=='9'){padLearn=true;midi.learning=-1;}else if(a>='1'&&a<='8'){int address=binding(a-'1');if(address>=0){if(c&EP_SHIFT){midi.clear(address);midi.learning=-1;}else{padLearn=false;midi.learning=address;}}}}
-  if(edge&&(a==EP_ESCAPE||a==EP_BACKSPACE)){midi.learning=-1;padLearn=false;}
+  if(edge&&(c&EP_CTRL)&&!(c&(EP_FN|EP_OPT))){if(a=='9'){padLearn=true;midi.learning=-1;pageMIDI.learning=-1;}else if(a>='1'&&a<='8'){unsigned slot=a-'1';int address=binding(slot);if(controls.midiKnobMode||address>=0){if(c&EP_SHIFT){if(controls.midiKnobMode)pageMIDI.clear(slot);else midi.clear(address);midi.learning=-1;pageMIDI.learning=-1;}else{padLearn=false;if(controls.midiKnobMode)pageMIDI.learning=slot;else midi.learning=address;}}}}
+  if(edge&&(a==EP_ESCAPE||a==EP_BACKSPACE)){midi.learning=-1;pageMIDI.learning=-1;padLearn=false;}
   scan();return;
  }
  if(type==EP_ENCODER&&a<8){int ticks=std::clamp(int(int32_t(b)),-127,127);controls.nav.selectedRef()=a;controls.nav.editing=true;int address=binding(a);if(address<0)return;if(address==19||address==20)set(address,(address==19?controls.scale:controls.root)+ticks);else for(int n=0;n<std::abs(ticks);n++)set(address,gs::editParameter(address,controls.parameters[address],ticks>0?.02f:-.02f,adv::sampleRate*.45f));return;}
  if(type==EP_CONTROL&&a<8){int address=binding(a);if(address>=0){float v=std::min(b,65535u)/65535.f,lo=gs::MIDIMap::scale(address,0),hi=amsynth_parameter_max(address,controls.instrument);bool logarithmic=amsynth_parameter_logarithmic(address);float value=logarithmic?lo*std::pow(hi/lo,v):lo+(hi-lo)*v;bool discrete=amsynth_parameter_discrete(address);set(address,discrete?std::round(value):value);}return;}
  if(type==EP_PAD&&a<16){if(b){if(padHeld[a]||unsigned(controls.padBase)+a>127)return;padHeld[a]=true;padNotes[a]=controls.padBase+a;}else{if(!padHeld[a])return;padHeld[a]=false;}pads.receive(a,padNotes[a],std::min(127u,b),b!=0,controls,emit);return;}
  if(type==EP_MIDI){unsigned kind=a&0xf0,ch=a&15;if((kind==0x90||kind==0x80)&&b<128&&c<128){if(padLearn&&kind==0x90&&c){controls.padBase=b;padLearn=false;return;}incoming.receive(ch,b,c,kind==0x90&&c,controls,emit);}
-  else if(kind==0xb0){if(b==120||b==123){panic();return;}unsigned address=0;float value=0;if(midi.receive(ch,b,c,address,value))set(address,value);}
+  else if(kind==0xb0){if(b==120||b==123){panic();return;}unsigned address=0;float value=0;if(controls.midiKnobMode){unsigned slot=0;if(pageMIDI.receive(ch,b,c,slot)){int target=controls.pageMIDIAddress(slot);if(target>=0)set(unsigned(target),gs::PageMIDIMap::scale(unsigned(target),c,controls.instrument));}}else if(midi.receive(ch,b,c,address,value))set(address,value);}
   else if(a==0xfa||a==0xfb)set(8,1);else if(a==0xfc)set(8,0);
  }
 }
@@ -90,7 +91,7 @@ extern "C" EPFeedback*ep_feedback(){return &feedback;}
 #if EP_WIDTH==320
 extern "C" uint16_t*ep_aux_frame(){return companionPixels;}
 #endif
-extern "C" void ep_tick(uint32_t ms){now=ms;scan();frame.external=EP_WIDTH==320;frame.hardwareTelemetry=false;frame.voiceCount=engines[controls.instrument].voices();frame.arpStatus=engines[controls.instrument].arp();frame.lfoStatus=engines[controls.instrument].lfo();frame.scope.samples=scope.snapshot();frame.midiMap.learning=midi.learning.load();frame.learningPadBase=padLearn;epcanvas::Canvas canvas(pixels,EP_WIDTH,EP_HEIGHT);frame.draw(canvas);
+extern "C" void ep_tick(uint32_t ms){now=ms;scan();frame.external=EP_WIDTH==320;frame.hardwareTelemetry=false;frame.voiceCount=engines[controls.instrument].voices();frame.arpStatus=engines[controls.instrument].arp();frame.lfoStatus=engines[controls.instrument].lfo();frame.scope.samples=scope.snapshot();frame.midiMap.learning=controls.midiKnobMode?pageMIDI.learning.load():midi.learning.load();frame.learningPadBase=padLearn;epcanvas::Canvas canvas(pixels,EP_WIDTH,EP_HEIGHT);frame.draw(canvas);
 #if EP_WIDTH==320
  epcanvas::Canvas guide(companionPixels,240,135,false,true);amsynth::drawGuide(guide,gs_themes[controls.theme].accent,gs_themes[controls.theme].background);
 #endif
@@ -101,7 +102,8 @@ extern "C" void ep_tick(uint32_t ms){now=ms;scan();frame.external=EP_WIDTH==320;
 }
 struct Saved{uint32_t magic;float parameters[AMSYNTH_PARAMETER_COUNT];int32_t settings[24];uint32_t map[gs::MIDIMap::count];};
 extern "C" uint8_t*ep_state_buffer(){return state;}
-extern "C" uint32_t ep_save(){Saved s{};s.magic=0x414d0009;std::copy(controls.parameters.begin(),controls.parameters.end(),s.parameters);int32_t values[]={int(controls.nav.page),controls.octave,controls.instrument,controls.theme,controls.scale,controls.root,controls.chordMode,controls.padBase,controls.nav.section,controls.nav.menu,controls.nav.browser};std::copy(std::begin(values),std::end(values),s.settings);for(int i=0;i<5;i++)s.settings[11+i]=controls.nav.selection[i];s.settings[16]=controls.nav.fxSelection;s.settings[17]=controls.nav.envelopeSelection;for(unsigned i=0;i<gs::MIDIMap::count;i++)s.map[i]=midi.entries[i].load();memcpy(state,&s,sizeof s);return sizeof s;}
+extern "C" uint32_t ep_save(){Saved s{};s.magic=0x414d0009;std::copy(controls.parameters.begin(),controls.parameters.end(),s.parameters);int32_t values[]={int(controls.nav.page),controls.octave,controls.instrument,controls.theme,controls.scale,controls.root,controls.chordMode,controls.padBase,controls.nav.section,controls.nav.menu,controls.nav.browser};std::copy(std::begin(values),std::end(values),s.settings);for(int i=0;i<5;i++)s.settings[11+i]=controls.nav.selection[i];s.settings[16]=controls.nav.fxSelection;s.settings[17]=controls.nav.envelopeSelection;s.settings[18]=controls.midiKnobMode;
+ for(unsigned i=0;i<4;i++)s.settings[19+i]=int32_t(pageMIDI.entries[i*2].load()|(pageMIDI.entries[i*2+1].load()<<16));for(unsigned i=0;i<gs::MIDIMap::count;i++)s.map[i]=midi.entries[i].load();memcpy(state,&s,sizeof s);return sizeof s;}
 extern "C" uint32_t ep_load(uint32_t bytes){
  if(bytes<4)return 0;uint32_t magic;memcpy(&magic,state,4);unsigned stored=magic==0x414d0003?19:magic==0x414d0004?25:magic==0x414d0005?28:magic==0x414d0006?36:magic==0x414d0007?38:magic==0x414d0008?41:magic==0x414d0009?AMSYNTH_PARAMETER_COUNT:0;
  if(!stored||bytes!=4+stored*4+24*4+gs::MIDIMap::count*4)return 0;
@@ -109,9 +111,11 @@ extern "C" uint32_t ep_load(uint32_t bytes){
  memcpy(s.parameters,state+4,stored*4);memcpy(s.settings,state+4+stored*4,sizeof s.settings);memcpy(s.map,state+4+stored*4+sizeof s.settings,sizeof s.map);
  for(unsigned i=0;i<AMSYNTH_PARAMETER_COUNT;i++)if(!std::isfinite(s.parameters[i])||s.parameters[i]<gs::MIDIMap::scale(i,0)||s.parameters[i]>gs::MIDIMap::scale(i,127))return 0;
  if(s.settings[2]==1&&s.parameters[0]>2)return 0;auto*v=s.settings;
- if(v[0]<0||v[0]>6||v[1]<1||v[1]>7||v[2]<0||v[2]>1||v[3]<0||v[3]>=GS_THEME_COUNT||v[4]<0||v[4]>=amsynth::Scale::count||v[5]<0||v[5]>11||v[6]<-1||v[6]>3||v[7]<0||v[7]>127||v[8]<0||v[8]>4||v[9]<0||v[9]>4||v[10]<0||v[10]>1)return 0;
+ if(v[0]<0||v[0]>6||v[1]<1||v[1]>7||v[2]<0||v[2]>1||v[3]<0||v[3]>=GS_THEME_COUNT||v[4]<0||v[4]>=amsynth::Scale::count||v[5]<0||v[5]>11||v[6]<-1||v[6]>3||v[7]<0||v[7]>127||v[8]<0||v[8]>4||v[9]<0||v[9]>5||v[10]<0||v[10]>1)return 0;
+ bool hasPageMap=magic==0x414d0009;uint32_t pageEntries[8]{};
+ if(hasPageMap){if(v[18]<0||v[18]>1)return 0;for(unsigned i=0;i<8;i++){pageEntries[i]=(uint32_t(v[19+i/2])>>((i%2)*16))&65535u;if(!gs::PageMIDIMap::valid(pageEntries[i]))return 0;}}
  for(int i=0;i<7;i++)if(v[11+i]<0||v[11+i]>7)return 0;for(auto entry:s.map)if(!gs::MIDIMap::valid(entry))return 0;
- panic();dirtyDelay.reset(adv::sampleRate);controls.nav.page=gs::Page(v[0]);controls.octave=v[1];controls.instrument=controls.nav.instrument=v[2];controls.theme=controls.nav.theme=controls.nav.savedTheme=controls.nav.themeBefore=v[3];controls.scale=v[4];controls.root=v[5];controls.chordMode=v[6];controls.padBase=v[7];controls.nav.section=v[8];controls.nav.menu=v[9];controls.nav.browser=v[10];
+ panic();midi.learning=-1;pageMIDI.learning=-1;controls.midiKnobMode=hasPageMap&&v[18];for(unsigned i=0;i<8;i++)pageMIDI.entries[i]=pageEntries[i];dirtyDelay.reset(adv::sampleRate);controls.nav.page=gs::Page(v[0]);controls.octave=v[1];controls.instrument=controls.nav.instrument=v[2];controls.theme=controls.nav.theme=controls.nav.savedTheme=controls.nav.themeBefore=v[3];controls.scale=v[4];controls.root=v[5];controls.chordMode=v[6];controls.padBase=v[7];controls.nav.section=v[8];controls.nav.menu=v[9];controls.nav.browser=v[10];
  for(int i=0;i<5;i++)controls.nav.selection[i]=v[11+i];controls.nav.fxSelection=v[16];controls.nav.envelopeSelection=v[17];engines[controls.instrument].init(adv::sampleRate);
  for(unsigned i=0;i<AMSYNTH_PARAMETER_COUNT;i++)if(i!=19&&i!=20)set(i,i==8?0:s.parameters[i]);for(unsigned i=0;i<gs::MIDIMap::count;i++)midi.entries[i]=s.map[i];return 1;
 }

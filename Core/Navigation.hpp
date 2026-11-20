@@ -10,7 +10,7 @@ struct NavInput { int pageKey=-1;unsigned numbers=0;bool fn=false,left=false,rig
 struct Navigation {
     Page page=Page::Home;
     std::array<int,5> selection{};
-    bool editing=false,dualOscillator=false,delaySynced=false,delaySyncToggle=false;
+    bool editing=false,dualOscillator=false,delaySynced=false,delaySyncToggle=false,midiKnobToggle=false;
     int envelopeSelection=0,fxSelection=0,section=0,menu=0,browser=0,theme=24,savedTheme=24,themeBefore=24,instrument=0;
     int editAddress=-1,loadInstrument=-1;float delta=0;bool saveTheme=false;
     unsigned blockedNumbers=0;uint32_t repeatAt=0,heldSince=0;
@@ -33,7 +33,7 @@ struct Navigation {
     void cancelTheme(){if(section==2)theme=themeBefore;}
     void go(Page next){cancelTheme();page=next;section=0;editing=false;}
     void scan(NavInput input,uint32_t ms){
-        editAddress=loadInstrument=-1;delta=0;saveTheme=false;delaySyncToggle=false;
+        editAddress=loadInstrument=-1;delta=0;saveTheme=false;delaySyncToggle=midiKnobToggle=false;
         blockedNumbers&=input.numbers;
         if(input.pageKey>=0&&input.pageKey<(dualOscillator?7:5)&&input.pageKey!=previous.pageKey)go(Page(input.pageKey));
         unsigned edges=input.numbers&~previous.numbers;
@@ -47,13 +47,14 @@ struct Navigation {
         }
         if(input.tab&&!previous.tab&&page==Page::Global){
             int move=input.reverse?-1:1;
-            if(section==0)menu=(menu+move+(dualOscillator?5:4))%(dualOscillator?5:4);
+            if(section==0)menu=(menu+move+(dualOscillator?6:4))%(dualOscillator?6:4);
             else if(section==1)browser=(browser+move+2)%2;
             else if(section==2)theme=(theme+move+38)%38;
         }
         else if(input.tab&&!previous.tab){editing=true;int &slot=selectedRef();int d=input.reverse?-1:1;do{slot=(slot+d+8)%8;}while(activeBinding(page,slot)<0);}
         if(input.enter&&!previous.enter&&page==Page::Global&&!held){
             if(section==0&&dualOscillator&&menu==4){delaySyncToggle=true;}
+            else if(section==0&&dualOscillator&&menu==5){midiKnobToggle=true;}
             else if(section==0){section=menu+1;if(section==1)browser=instrument;else themeBefore=theme;}
             else if(section==1){loadInstrument=browser;instrument=browser;go(Page::Home);}
             else if(section==2){savedTheme=theme;saveTheme=true;section=0;}
@@ -68,7 +69,7 @@ struct Navigation {
             if(page==Page::Global&&!held&&!editing){
                 // Down/right advances browser entries; up/left goes back.
                 int move=(input.right||input.down)?1:-1;
-                if(section==0)menu=(menu+move+(dualOscillator?5:4))%(dualOscillator?5:4);
+                if(section==0)menu=(menu+move+(dualOscillator?6:4))%(dualOscillator?6:4);
                 else if(section==1)browser=(browser+move+2)%2;
                 else if(section==2)theme=(theme+move+38)%38;
                 else{editAddress=14;delta=direction*(input.fine?.1f:1.f)/260.f;}

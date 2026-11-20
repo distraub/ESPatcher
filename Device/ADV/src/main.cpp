@@ -1,3 +1,4 @@
+#include "../../../Core/PageMIDIMap.hpp"
 #include "PhysicalKeyNumbers.hpp"
 #include "../../../Firmware/AMSynth/PresetTransfer.hpp"
 #include <Arduino.h>
@@ -73,7 +74,7 @@ static adv::Controls controls;
 static Preferences preferences;
 static amsynth::DirtyDelay dirtyDelay;
 static void enqueue(adv::Event e);
-static gs::MIDIMap midiMap;
+static gs::MIDIMap midiMap;static gs::PageMIDIMap pageMIDIMap;
 static adv::SerialMIDI serialMIDI;
 static uint32_t midiLastPacket=0;
 static bool midiConnected=false,midiSavePending=false,performanceSavePending=false;
@@ -203,8 +204,11 @@ static void receiveMIDI(unsigned status,unsigned a,unsigned b){
         incomingPerformance.receive(status&15,a,b,type==0x90&&b>0,controls,enqueue);
     }else if(type==0xb0){
         if(a==120||a==123){midiPanic();return;}
-        unsigned address=0;float value=0;auto revision=midiMap.revision.load();
-        if(midiMap.receive(status&15,a,b,address,value)){
+        unsigned address=0;float value=0;auto revision=midiMap.revision.load(),pageRevision=pageMIDIMap.revision.load();
+        bool routed=false;
+        if(controls.midiKnobMode){unsigned slot=0;if(pageMIDIMap.receive(status&15,a,b,slot)){int target=controls.pageMIDIAddress(slot);if(target>=0){address=unsigned(target);value=gs::PageMIDIMap::scale(address,b,controls.instrument);routed=true;}}}
+        else routed=midiMap.receive(status&15,a,b,address,value);
+        if(routed){
             if(address==3)value=std::min(value,adv::sampleRate*.45f);
             if(address==0)value=std::min(value,amsynth_parameter_max(0,controls.instrument));
             if(address==19){controls.scale=int(value);performanceSavePending=true;}
@@ -212,7 +216,7 @@ static void receiveMIDI(unsigned status,unsigned a,unsigned b){
             else{controls.parameters[address]=value;enqueue({adv::Kind::Parameter,uint8_t(address),value});}
             dirty=true;
         }
-        if(midiMap.revision.load()!=revision){
+        if(midiMap.revision.load()!=revision||pageMIDIMap.revision.load()!=pageRevision){
             midiSavePending=true;dirty=true;
             if(!usbHostSelected)Serial.printf("MIDI learned: parameter %d, channel %u, CC %u\n",midiLastLearn,(status&15)+1,a);
         }
@@ -260,7 +264,7 @@ static adv::Input input(){
     bool save=keys.ctrl&&!keys.fn&&key('s'),load=keys.ctrl&&!keys.fn&&key('l');
     if(!usbHostConfirm&&((save&&!previousSave)||(load&&!previousLoad))){
         controls.silence(state,enqueue);incomingPerformance.clear();controls.parameters[8]=0;enqueue({adv::Kind::Parameter,8,0});
-        midiMap.learning.store(-1);learningPadBase=false;controls.brightnessEditing=false;
+        midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);learningPadBase=false;controls.brightnessEditing=false;
         presetMenu.begin(save);dirty=true;
     }
     previousSave=save;previousLoad=load;
@@ -316,7 +320,7 @@ static adv::Input input(){
     }
     static bool previousPadLearn=false;
     bool padLearn=keys.ctrl&&!keys.fn&&!keys.opt&&(key('9')||key('('));
-    if(padLearn&&!previousPadLearn){learningPadBase=true;midiMap.learning.store(-1);dirty=true;}
+    if(padLearn&&!previousPadLearn){learningPadBase=true;midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);dirty=true;}
     previousPadLearn=padLearn;
     static unsigned previousLearnNumbers=0;
     unsigned learnNumbers=keys.ctrl&&!keys.fn&&!keys.opt?nav.numbers:0;
@@ -325,13 +329,18 @@ static adv::Input input(){
         for(int slot=0;slot<8;slot++)if(learnEdges&(1u<<slot)){
             int address=adv::Controls::binding(controls.nav.page,slot,controls.parameters[39]>=.5f);
             if(address==17&&controls.parameters[16]<.5f)address=6;
-            if(address>=0&&keys.shift){midiMap.clear(address);midiSavePending=true;midiMap.learning.store(-1);dirty=true;if(!usbHostSelected)Serial.printf("MIDI mapping cleared: parameter %d\n",address);}
-            else if(address>=0){learningPadBase=false;midiLastLearn=address;midiMap.learning.store(address);dirty=true;if(!usbHostSelected)Serial.printf("MIDI Learn waiting: knob %d parameter %d\n",slot+1,address);}
+            if((controls.midiKnobMode||address>=0)&&keys.shift){
+                if(controls.midiKnobMode)pageMIDIMap.clear(slot);else midiMap.clear(address);
+                midiSavePending=true;midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);dirty=true;
+            }else if(controls.midiKnobMode||address>=0){
+                learningPadBase=false;midiLastLearn=address;
+                if(controls.midiKnobMode)pageMIDIMap.learning.store(slot);else midiMap.learning.store(address);dirty=true;
+            }
             break;
         }
         nav.numbers=0;
     }
-    if(cancel){midiMap.learning.store(-1);learningPadBase=false;}
+    if(cancel){midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);learningPadBase=false;}
     nav.fn=keys.fn;nav.fine=keys.shift;nav.reverse=keys.shift;
     nav.tab=keys.tab;nav.enter=keys.enter;nav.escape=keys.esc||keys.backspace||key('`');
     nav.left=keys.left||key(',')||key('<');nav.right=keys.right||key('/')||key('?');
@@ -360,7 +369,7 @@ static void draw(){
     frame.renderMaxUs=renderMaxUs.load();frame.lateBlocks=lateBlocks.load();frame.starvations=starvations.load();
     frame.overflows=overflows.load();frame.audioError=audioError.load();frame.ESP.heap=ESP.getFreeHeap();
     frame.usbHostSelected=usbHostSelected;frame.usbHostConfirm=usbHostConfirm;frame.learningPadBase=learningPadBase;
-    frame.midiMap.learning=midiMap.learning.load();frame.scope.samples=scope.snapshot();
+    frame.midiMap.learning=controls.midiKnobMode?pageMIDIMap.learning.load():midiMap.learning.load();frame.scope.samples=scope.snapshot();
     frame.usbMIDIMailbox.noteOns=usbMIDIMailbox.noteOns.load();frame.usbMIDIMailbox.noteOffs=usbMIDIMailbox.noteOffs.load();frame.usbMIDIMailbox.overflows=usbMIDIMailbox.overflows.load();
     frame.usbMIDIHost.rootState=usbMIDIHost.rootState.load();frame.usbMIDIHost.lastDevice=usbMIDIHost.lastDevice.load();
     frame.usbMIDIHost.libraryDevices=usbMIDIHost.libraryDevices.load();frame.usbMIDIHost.seenDevices=usbMIDIHost.seenDevices.load();frame.usbMIDIHost.openAttempts=usbMIDIHost.openAttempts.load();
@@ -553,6 +562,11 @@ void setup(){
         uint32_t saved[gs::MIDIMap::count]{};preferences.getBytes("midi-map",saved,sizeof(saved));
         for(unsigned i=0;i<gs::MIDIMap::count;i++)if(gs::MIDIMap::valid(saved[i]))midiMap.entries[i].store(saved[i]);
     }
+    if(preferences.getBytesLength("midi-knobs")==gs::PageMIDIMap::count*sizeof(uint32_t)){
+        uint32_t saved[gs::PageMIDIMap::count]{};preferences.getBytes("midi-knobs",saved,sizeof saved);
+        for(unsigned i=0;i<gs::PageMIDIMap::count;i++)if(gs::PageMIDIMap::valid(saved[i]))pageMIDIMap.entries[i]=saved[i];
+    }
+    controls.midiKnobMode=preferences.getBool("midi-page",false);
     controls.padBase=std::min<uint32_t>(preferences.getUInt("pad-base",36),127);
     controls.scale=std::min(int(preferences.getUInt("scale",0)),amsynth::Scale::count-1);
     controls.root=std::min(int(preferences.getUInt("root",0)),11);
@@ -598,13 +612,16 @@ void loop(){
     if(brightnessSavePending&&millis()-brightnessChangedAt>1000&&!voiceCount.load()&&controls.parameters[8]<.5f){preferences.putUInt("brightness",controls.brightness);brightnessSavePending=false;}
     if(physical.panic&&!before.previous.panic)incomingPerformance.clear();
     if(controls.nav.saveTheme)themeSavePending=true;
+    if(before.midiKnobMode!=controls.midiKnobMode){midiSavePending=true;midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);dirty=true;}
     if(before.scale!=controls.scale||before.root!=controls.root)performanceSavePending=true;
     if(performanceSavePending&&!voiceCount.load()&&controls.parameters[8]<.5f){
         preferences.putUInt("pad-base",controls.padBase);preferences.putUInt("scale",controls.scale);preferences.putUInt("root",controls.root);performanceSavePending=false;
     }
     if(midiSavePending&&!voiceCount.load()&&controls.parameters[8]<.5f){
         uint32_t saved[gs::MIDIMap::count];for(unsigned i=0;i<gs::MIDIMap::count;i++)saved[i]=midiMap.entries[i].load();
-        preferences.putBytes("midi-map",saved,sizeof(saved));midiSavePending=false;
+        preferences.putBytes("midi-map",saved,sizeof(saved));
+        uint32_t knobs[gs::PageMIDIMap::count];for(unsigned i=0;i<gs::PageMIDIMap::count;i++)knobs[i]=pageMIDIMap.entries[i].load();
+        preferences.putBytes("midi-knobs",knobs,sizeof knobs);preferences.putBool("midi-page",controls.midiKnobMode);midiSavePending=false;
     }
     if(themeSavePending&&!voiceCount.load()&&!controls.testChord&&controls.parameters[8]<.5f){
         bool held=false;for(int note:controls.midi)held=held||note>=0;

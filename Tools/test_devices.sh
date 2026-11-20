@@ -33,6 +33,7 @@ clang -std=gnu11 -O2 -fsanitize=address,undefined Tests/arp_swing.c -lm -o "$wor
 "$work/arp_swing"
 node Tests/oscillator2.mjs
 node Tests/dirty_delay.mjs
+node Tests/page_midi.mjs
 sh Tools/test_amsynth_shared.sh
 python3 Tests/device_architecture.py
 python3 Tools/generate_themes.py --check

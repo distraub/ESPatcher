@@ -126,3 +126,7 @@ Cardputer-synth workspace and is not an app/runtime dependency.
 ## Later hardware-library update, 2026-11-19
 
 The SD library now supports 64 named slots in eight pages, retaining the same sound file formats. This supersedes the earlier eight-slot UI limit noted above. USB read/write/name maintenance and sidecars are hardware storage features; no app/web musical DSP, controls or portable-state schema changed. See `docs/validation/amsynth-names-64slots-2026-11-19.json`.
+
+## Page-following MIDI update, 2026-11-19
+
+Optional page-knob learn is shared across native firmware and all three AMSynth modules. Native control, module, AU/browser/worklet, portable state and exact framebuffer tests pass; Mac/iOS app and AU builds retain matching module bytes. Physical firmware was built and installed with flash-hash verification; Liquid Motion in SD slot1 was verified unchanged. Existing fixed mappings and SD presets are retained.

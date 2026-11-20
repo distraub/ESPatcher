@@ -1,0 +1,3 @@
+State file: all bundled module bytes round-trip; corrupt bytes, wrong format and oversize state rejected
+State file: Apple JSON loads as browser WASM; browser state restores the real guest
+State file: browser JSON decoded by Apple codec

@@ -38,14 +38,14 @@ struct UIFrame {
             lcd.setCursor(5,25);lcd.print("GLOBAL / TEMPO");lcd.setTextSize(3);lcd.setCursor(10,55);lcd.printf("%.1f",controls.parameters[14]);
             lcd.setTextSize(1);lcd.print(" BPM");lcd.setCursor(5,105);lcd.print("Arrows 1 BPM / Shift 0.1");lcd.setCursor(5,123);lcd.print("OK back / Esc back");
         }else{
-        int count=nav.section==2?GS_THEME_COUNT:nav.section==0?5:2;
+        int count=nav.section==2?GS_THEME_COUNT:nav.section==0?6:2;
         int selected=nav.section==0?nav.menu:nav.section==1?nav.browser:nav.theme;
         int first=std::max(0,std::min(count-4,selected-1));
         for(int i=first;i<std::min(count,first+4);i++){
             int y=nav.section==0?35+(i-first)*14:44+(i-first)*17;bool active=i==selected;
             if(active)lcd.fillRect(3,y-2,234,14,theme.surface);
             lcd.setTextColor(active?theme.accent:theme.text,active?theme.surface:theme.background);lcd.setCursor(6,y);
-            const char *label=nav.section==0?(i==0?"INSTRUMENT":i==1?"THEME":i==2?"TEMPO":i==3?"BRIGHTNESS":controls.parameters[39]>=.5f?"DELAY SYNC / TEMPO":"DELAY SYNC / FREE"):nav.section==1?(i==0?"AMSYNTH ANALOG":"AMSYNTH FM"):gs_themes[i].name;
+            const char *label=nav.section==0?(i==0?"INSTRUMENT":i==1?"THEME":i==2?"TEMPO":i==3?"BRIGHTNESS":i==5?(controls.midiKnobMode?"MIDI LEARN / PAGE KNOBS":"MIDI LEARN / PARAMETER"):controls.parameters[39]>=.5f?"DELAY SYNC / TEMPO":"DELAY SYNC / FREE"):nav.section==1?(i==0?"AMSYNTH ANALOG":"AMSYNTH FM"):gs_themes[i].name;
             lcd.printf("%c %s",active?'>':' ',label);
         }
         if(nav.section==0){
@@ -188,7 +188,7 @@ struct UIFrame {
     }else if(midiMap.learning.load()>=0){
         lcd.fillRect(0,40,240,34,theme.surface);lcd.setTextColor(theme.accent,theme.surface);lcd.setCursor(6,44);
         static const char* names[]={"WAVE","ATTACK","RELEASE","CUTOFF","LEVEL","RESONANCE","LFO RATE","LFO DEPTH","PLAY","ARP PATTERN","ARP RATE","ARP GATE","ARP OCTAVES","ARP LATCH","TEMPO","ARP DIVISION","LFO SYNC","LFO DIVISION","LFO SHAPE","SCALE","ROOT","WAVE 2","TUNE 2","FINE 2","MIX 2","PULSE WIDTH","PWM DEPTH","WAVEFOLD","DELAY TIME","FEEDBACK","FX MIX","FX CUTOFF","FX RES","DRIVE","GRIME","WOW","DECAY","SUSTAIN","TARGET","DLY SYNC","DIVISION","SWING"};
-        lcd.printf("LEARN %s",names[midiMap.learning.load()]);lcd.setCursor(6,59);lcd.print("Turn CC knob / Esc cancel");
+        if(controls.midiKnobMode)lcd.printf("LEARN KNOB %d / PAGE",midiMap.learning.load()+1);else lcd.printf("LEARN %s",names[midiMap.learning.load()]);lcd.setCursor(6,59);lcd.print("Turn CC knob / Esc cancel");
     }else if(midiMap.learning.load()==-2){lcd.setCursor(5,60);lcd.print("MIDI mapping table full");}
     if(audioError.load()){lcd.fillRect(0,65,240,10,0xf800);lcd.setCursor(5,66);lcd.setTextColor(0xffff,0xf800);lcd.print("AUDIO ERROR - reboot");}
     lcd.endWrite();

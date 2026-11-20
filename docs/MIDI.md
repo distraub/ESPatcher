@@ -255,3 +255,42 @@ recovery and NVS retention still require validation on the physical Cardputer.
 
 See [USB host investigation](USB-HOST.md) for hardware-role limitations and the
 observed hub test matrix.
+
+## AMSynth page-following knob learn
+
+Global has **MIDI LEARN / PARAMETER** (default) or **MIDI LEARN / PAGE KNOBS**.
+Select that row and press Enter to toggle. The instrument owns this mode and its
+routing in firmware and the shared app/AU/web modules; hosts need no
+instrument-specific MIDI dispatch.
+
+In Page Knobs mode, Ctrl+1–8 arms one physical position, then the next allowed CC
+captures its channel/number without changing the sound. Later messages control
+that position on the current page: for example knob1 is Home Cutoff, OSC Wave,
+Envelope Attack, or FX Time/Division. LFO Rate switches between free rate and
+synced division. FM primary ratio uses its actual three-choice range. Inactive
+positions are ignored, including FX Wow while tempo-sync is enabled. Global
+menu rows are not parameters; only positions7/8 route its visible Scale/Root.
+Ctrl+Shift+1–8 clears a position; Escape cancels learning.
+
+Page positions have a separate eight-entry map; switching back to Parameter
+mode restores the existing fixed sixteen-entry map unchanged. Both use exact
+MIDI channel matching and the same reserved-CC exclusions. Changing modes
+cancels pending learns without silencing held notes or changing parameters.
+Knob movement after a page change uses its absolute CC value; this change does
+not add soft pickup/takeover.
+
+Hardware stores mode and page positions separately in NVS (`midi-page`,
+`midi-knobs`); fixed mappings remain in `midi-map`. Persistence runs only through
+the existing idle save path. SD sound presets do not alter either learn bank.
+The same portable v9 332-byte state uses previously reserved settings18 (mode)
+and19–22 (two 16-bit assignments per word) for full-state preservation; settings23
+remains zero. Assignment bit15 marks present, bits7–10 contain channel, bits0–6
+contain CC; other bits are rejected. Older v9 states contain zero in these fields
+and retain Parameter mode; v3–v8 imports clear the optional fields. Preset sound
+formats, parameter IDs and device ABI version are unchanged.
+
+Tests cover all three AMSynth modules, native routing, map independence,
+learn-without-movement, channels, sync/disabled routing, saved-state rejection
+and upgrades. Shared native/WASM pixel tests include the mode row, page-knob
+learn overlay and mapped page. Physical controller learning still needs an
+actual controller/connection; Bluetooth MIDI support is not added by this mode.

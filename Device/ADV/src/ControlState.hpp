@@ -23,11 +23,16 @@ struct Input {
 struct Controls {
     gs::Navigation nav;
     int octave=4,instrument=0,selected=4,theme=GS_DEFAULT_THEME;
-    bool diagnostics=false,testChord=false,brightnessEditing=false;
+    bool diagnostics=false,testChord=false,brightnessEditing=false,midiKnobMode=false;
     int brightness=60;uint32_t brightnessRepeat=0;
     int chordMode=-1;
     int scale=0,root=0,padBase=36;
     static int binding(gs::Page page,int slot,bool synced=false){static const int oscillator[8]={0,21,22,23,24,25,26,27};return page==gs::Page::LFO&&slot==4?38:page==gs::Page::FX&&slot==0&&synced?40:page==gs::Page::OSC&&slot>=0&&slot<8?oscillator[slot]:page==gs::Page::Global&&slot>=6?19+slot-6:gs::Navigation::binding(page,slot);}
+    int pageMIDIAddress(unsigned slot)const{
+        if(slot>=8||(nav.page==gs::Page::Global&&slot<6)||(nav.page==gs::Page::FX&&slot==7&&parameters[39]>=.5f))return -1;
+        int address=binding(nav.page,int(slot),parameters[39]>=.5f);
+        return address==17&&parameters[16]<.5f?6:address;
+    }
     std::array<std::array<int,3>,13> chordMidi{};
     std::array<unsigned,128> noteOwners{};
     std::array<float,AMSYNTH_PARAMETER_COUNT> parameters{};
@@ -70,6 +75,7 @@ struct Controls {
             navigation.up=navigation.down=navigation.left=navigation.right=false;
         }
         int previousTheme=nav.theme;auto previousPage=nav.page;nav.scan(navigation,ms);
+        if(nav.midiKnobToggle)midiKnobMode=!midiKnobMode;
         if(nav.delaySyncToggle){parameters[39]=parameters[39]>=.5f?0:1;nav.delaySynced=parameters[39]>=.5f;emit(Event{Kind::Parameter,39,parameters[39]});}
         if(!input.navigation.fn&&(input.navigation.numbers&~previous.navigation.numbers))nav.editing=true;
         brightnessEditing=nav.page==gs::Page::Global&&nav.section==4;

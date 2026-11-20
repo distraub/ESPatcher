@@ -1,0 +1,20 @@
+PASS: pitch, finite bounded stereo, release, panic, block-size parity, held-note return at 44.1/48 kHz
+PASS: both WASM modules render distinct audio, isolated instances, panic, identity mismatch and truncated file rejection, infinite loop fuel, bounds and trap silencing, legacy mono compatibility; 2 seconds in 0.115964 seconds
+PASS: both modules' native C and WASM mono/chord/steal audio agree within 0.0002 at 32/44.1/48 kHz
+PASS: four simultaneous pitches, oldest-held stealing, release-tail preference, stolen note-off isolation, release-to-idle, all MIDI pitches/shapes bounded, panic at 32/44.1/48 kHz
+PASS: headless AUv3 boots four-voice AMSynth, renders host MIDI chords and permits pre-render engine restore
+PASS: scheduled/host MIDI CC Learn, first-message no jump, AU map state restore and render telemetry
+PASS: native package load/UI descriptor, engine choice/defaults, checksum rollback, direct-module contract and AU package restoration
+PASS: AU parameter tree before editor, sample-offset MIDI, null output buffers, fullState restore, panic, oversized-block rejection
+PASS: module load, immediate note, switch, failed import rollback, repeated slot reclamation, embedded module state restore before/after allocation
+PASS: chord modes, overlapping chord ownership/releases, persistent knob selection, Fn screen shortcuts
+PASS: equal-count key swaps, note releases, octave held-note continuity/panic suppression, instrument switch, repeat timing, parameter and octave bounds, four-note stress chord, theme changes without audio events
+PASS: ladder resonance peak, four-pole rolloff, original GlitchDrums response comparison, self-oscillation, saturation error <0.025, state preservation, extreme cutoff switching at 8–192 kHz
+PASS: LFO zero-depth bypass, audible modulation, block invariance, silent free-running, bounded extreme rates
+PASS: scope silence, trigger, block invariance, invalid input, bounds and concurrent snapshots
+PASS: navigation pages, Fn suppression, page memory, held/latched virtual knobs, fine/repeat acceleration, theme preview/cancel/save, explicit instrument load, playing across screens
+PASS: arp patterns, deterministic random, octave bounds, sample-clock timing/gate at 32/44.1/48 kHz, latch replacement/release and rate phase continuity
+PASS: arp audio block invariance, latch, stop release tails, panic clears latched chord, restart with new notes
+PASS: LFO shapes/sine error, synced divisions/phase at 32/44.1/48 kHz, live tempo continuity, sample/hold boundaries/determinism, phase/value telemetry
+PASS MIDI Learn: exact channels, first CC no jump, reassignment, reserved controllers, scaling and clear
+PASS packages: 30 RAM-only engine loads, three instrument UIs, checksum/truncation rejection, 64 KiB isolation; desktop max block 1097 us (not device timing)

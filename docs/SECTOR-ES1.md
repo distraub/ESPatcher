@@ -158,3 +158,11 @@ Menu-cache tests cover cold/cache-hit opening, paging, refresh, invalidation,
 and the card-swapped/stale-empty overwrite guard. Native controls/key/MIDI/USB
 regressions passed, and the external firmware built and flashed with verified
 hash. End-to-end physical key-to-visible-menu latency has not been timed.
+
+### Optional page-following MIDI knobs
+
+In Global, select the final **MIDI LEARN** row and press Enter to toggle from
+Parameter to Page Knobs. Ctrl+1–8 then learns eight control positions, reusable
+across all musical pages. The fixed parameter map is retained in its own bank.
+See `docs/MIDI.md` for sync routing, inactive controls and persistence. Default
+mode stays Parameter; no sound preset or current fixed mapping is migrated.
