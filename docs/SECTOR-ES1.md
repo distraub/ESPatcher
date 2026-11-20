@@ -141,3 +141,20 @@ device accepted a read of slot64, and installed names were read back from SD and
 verified. The actual 320x240 software-canvas menu was rendered and visually
 checked. These SD browsing/storage features remain hardware-specific; app/web
 continue to use named `.epstate` files for portable states.
+
+### Fast preset browsing
+
+The SD list is cached in RAM by eight-slot page. First opening or visiting an
+uncached page probes only its eight slots and validates only those names, rather
+than scanning all64. Reopening a cached page does no SD mount/read work. Save,
+USB import/naming and failed loads update/invalidate the affected cached page.
+Tab refreshes the current page; after changing a card or editing files on a Mac,
+refresh any cached pages you revisit (or restart to clear all cached pages).
+Cached lists do not replace sound validation: load still reads/validates its
+file, and save checks actual on-card occupancy so stale Empty entries require
+confirmation before replacement. No sound files/schema or DSP were changed.
+
+Menu-cache tests cover cold/cache-hit opening, paging, refresh, invalidation,
+and the card-swapped/stale-empty overwrite guard. Native controls/key/MIDI/USB
+regressions passed, and the external firmware built and flashed with verified
+hash. End-to-end physical key-to-visible-menu latency has not been timed.

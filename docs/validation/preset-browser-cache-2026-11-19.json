@@ -1,0 +1,19 @@
+{
+  "previous_scan_slot_count": 64,
+  "new_cold_page_slot_count": 8,
+  "cached_reopen_SD_operations": 0,
+  "cache_lifetime": "RAM until invalidated/restart",
+  "manual_refresh": "Tab, current page",
+  "tests": [
+    "cold page requires scan",
+    "cached reopen preserves names and needs no scan",
+    "unseen pages scanned, cached pages reused",
+    "refresh/invalidation",
+    "stale empty cache cannot bypass on-card overwrite confirmation",
+    "physical keys and native MIDI/USB regression suite"
+  ],
+  "build": "cardputer_adv_external passed",
+  "flash_hash_verified": true,
+  "physical_open_latency_ms": "not measured",
+  "preset_sound_files_modified": false
+}

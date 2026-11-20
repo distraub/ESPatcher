@@ -50,6 +50,20 @@ int main(){
  menu.input({});keys={};keys.right=true;menu.input(keys);assert(menu.slot==7);
  menu.input({});menu.confirm=true;keys={};keys.right=true;menu.input(keys);assert(menu.slot==15&&!menu.confirm);
  menu.input({});keys={};keys.cancel=keys.enter=true;menu.input(keys);assert(!menu.open&&menu.pending==amsynth::PresetMenu::None);
+ // Cached pages reopen without SD; unseen pages scan once; refresh and writes invalidate.
+ amsynth::PresetMenu cached;cached.begin(false);assert(cached.pending==amsynth::PresetMenu::Scan);
+ cached.occupied[0]=true;snprintf(cached.names[0].data(),33,"Liquid Motion");cached.scanned();cached.pending=amsynth::PresetMenu::None;
+ cached.open=false;cached.begin(true);assert(cached.pending==amsynth::PresetMenu::None&&cached.occupied[0]&&!strcmp(cached.names[0].data(),"Liquid Motion"));
+ keys={};keys.right=true;cached.input(keys);assert(cached.slot==8&&cached.pending==amsynth::PresetMenu::Scan);cached.scanned();cached.pending=amsynth::PresetMenu::None;
+ cached.input({});keys={};keys.left=true;cached.input(keys);assert(cached.slot==0&&cached.pending==amsynth::PresetMenu::None);
+ cached.input({});keys={};keys.refresh=true;cached.input(keys);assert(!cached.pageCached()&&cached.pending==amsynth::PresetMenu::Scan);cached.scanned();cached.pending=amsynth::PresetMenu::None;
+ cached.invalidate(10);assert(cached.pageCached());cached.invalidate(0);assert(!cached.pageCached());
+ // A page awaiting scanning cannot load or overwrite an apparent empty row.
+ cached.begin(false);assert(cached.pending==amsynth::PresetMenu::Scan);keys={};keys.enter=true;cached.input(keys);assert(cached.pending==amsynth::PresetMenu::Scan);
+ // Cache says empty but a swapped card contains a preset: first save must not write.
+ amsynth::PresetMenu changed;changed.begin(true);changed.scanned();changed.pending=amsynth::PresetMenu::None;
+ assert(!changed.confirmDiskOccupancy(true)&&changed.confirm&&changed.occupied[0]);
+ keys={};keys.enter=true;changed.input(keys);assert(changed.pending==amsynth::PresetMenu::Save&&changed.confirmDiskOccupancy(true));
  // Global's fourth menu item opens brightness and Enter returns to the menu.
  adv::Controls viaMenu;adv::Input menuInput;viaMenu.nav.go(gs::Page::Global);viaMenu.nav.menu=3;
  menuInput.navigation.enter=true;viaMenu.scan(menuInput,0,[](adv::Event){});assert(viaMenu.nav.section==4&&viaMenu.brightnessEditing);

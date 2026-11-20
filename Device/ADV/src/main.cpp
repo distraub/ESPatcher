@@ -268,7 +268,7 @@ static adv::Input input(){
         presetWasOpen=true;amsynth::PresetKeys k;
         if(!keys.ctrl)for(unsigned i=0;i<8;i++)if(key(char('1'+i)))k.numbers|=1u<<i;
         k.up=keys.up||key(';');k.down=keys.down||key('.');k.left=keys.left||key(',');k.right=keys.right||key('/');k.enter=keys.enter;
-        k.cancel=keys.esc||keys.backspace||key('`');presetMenu.input(k);dirty=true;
+        k.refresh=keys.tab;k.cancel=keys.esc||keys.backspace||key('`');presetMenu.input(k);dirty=true;
         state.notes.fill(false);return state;
     }
     if(presetWasOpen){controls.blocked=state.notes;presetWasOpen=false;return state;}
@@ -438,13 +438,17 @@ static void servicePresets(){
     externalDisplay.suspendForSD();
 #endif
     uint8_t exported[amsynth::presetBytes]{};unsigned exportCount=0;bool exportBackup=false,exportPresent=false;
-    bool ok=false,mounted=false,nameFailed=false;amsynth::Preset loaded;bool testOccupied=false;int verificationSlot=-1;
+    bool ok=false,mounted=false,nameFailed=false,changedOccupancy=false;amsynth::Preset loaded;bool testOccupied=false;int verificationSlot=-1;
     const auto started=millis();
     {
         adv::SDPresets store(M5Cardputer.Display);mounted=store.mounted();
         if(mounted){
-            if(action==amsynth::PresetMenu::Scan){for(unsigned i=0;i<amsynth::presetSlotCount;i++){presetMenu.occupied[i]=store.exists(i);presetMenu.names[i].fill(0);if(presetMenu.occupied[i])store.getName(i,presetMenu.names[i].data());}ok=true;}
-            else if(action==amsynth::PresetMenu::Save){ok=store.save(presetMenu.slot,currentPreset());if(ok&&presetMenu.names[presetMenu.slot][0])nameFailed=!store.setName(presetMenu.slot,presetMenu.names[presetMenu.slot].data());}
+            if(action==amsynth::PresetMenu::Scan){unsigned first=(presetMenu.slot/8)*8;for(unsigned i=first;i<first+8;i++){presetMenu.occupied[i]=store.exists(i);presetMenu.names[i].fill(0);if(presetMenu.occupied[i])store.getName(i,presetMenu.names[i].data());}presetMenu.scanned();ok=true;}
+            else if(action==amsynth::PresetMenu::Save){
+                // Cached Empty must never bypass confirmation after a card change.
+                if(!presetMenu.confirmDiskOccupancy(store.exists(presetMenu.slot))){changedOccupancy=true;presetMenu.names[presetMenu.slot].fill(0);store.getName(presetMenu.slot,presetMenu.names[presetMenu.slot].data());}
+                else{ok=store.save(presetMenu.slot,currentPreset());if(ok&&presetMenu.names[presetMenu.slot][0])nameFailed=!store.setName(presetMenu.slot,presetMenu.names[presetMenu.slot].data());}
+            }
             else if(action==amsynth::PresetMenu::Load)ok=store.load(presetMenu.slot,loaded);
             else if(action==amsynth::PresetMenu::Export){exportPresent=store.exists(exportSlot);ok=store.exportBytes(exportSlot,exported,exportCount,exportBackup);}
             else if(action==amsynth::PresetMenu::Name){char verified[33];ok=store.setName(importSlot,importName)&&store.getName(importSlot,verified)&&!strcmp(verified,importName);}
@@ -485,13 +489,19 @@ static void servicePresets(){
         return;
     }
     if(action==amsynth::PresetMenu::Name){
+        presetMenu.invalidate(importSlot);
         if(!usbHostSelected&&Serial)Serial.printf("ESPATCHER PRESET NAME slot=%u ok=%u name=%s\n",importSlot+1,unsigned(ok),ok?importName:"");
         presetStatus(ok?"Preset named":"Preset naming failed");return;
     }
     if(action==amsynth::PresetMenu::Import){
+        presetMenu.invalidate(importSlot);
         if(!usbHostSelected&&Serial)Serial.printf("ESPATCHER PRESET IMPORT slot=%u ok=%u\n",importSlot+1,unsigned(ok));
         presetStatus(ok?"Preset imported / verified":"Preset import failed / check SD");return;
     }
+    if(changedOccupancy){presetStatus("Slot saved / Enter to replace");return;}
+    if(action==amsynth::PresetMenu::Save&&ok){presetMenu.occupied[presetMenu.slot]=true;if(nameFailed)presetMenu.invalidate(presetMenu.slot);}
+    if(action==amsynth::PresetMenu::Verify&&verificationSlot>=0)presetMenu.invalidate(unsigned(verificationSlot));
+    if(action==amsynth::PresetMenu::Load&&!ok)presetMenu.invalidate(presetMenu.slot);
     if(action==amsynth::PresetMenu::Scan){if(!ok){presetMenu.open=false;presetStatus("SD unavailable / check card");}dirty=true;return;}
     if(!ok){presetStatus(!mounted?"SD unavailable / check card":testOccupied?"SD check skipped: all slots occupied":action==amsynth::PresetMenu::Load?"Empty or invalid preset":"SD save failed / old preset kept");return;}
     if(action==amsynth::PresetMenu::Load){
