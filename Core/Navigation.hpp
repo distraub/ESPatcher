@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cmath>
 #include "../Firmware/AMSynthParameters.h"
+#include "../Device/ADV/src/Themes.h"
 namespace gs {
 enum class Page {Home,Global,OSC,LFO,Arp,FX,Envelope};
 struct NavInput { int pageKey=-1;unsigned numbers=0;bool fn=false,left=false,right=false,up=false,down=false,tab=false,reverse=false,enter=false,escape=false,fine=false; };
@@ -11,7 +12,7 @@ struct Navigation {
     Page page=Page::Home;
     std::array<int,5> selection{};
     bool editing=false,dualOscillator=false,delaySynced=false,delaySyncToggle=false,midiKnobToggle=false;
-    int envelopeSelection=0,fxSelection=0,section=0,menu=0,browser=0,theme=24,savedTheme=24,themeBefore=24,instrument=0;
+    int envelopeSelection=0,fxSelection=0,section=0,menu=0,browser=0,theme=GS_DEFAULT_THEME,savedTheme=GS_DEFAULT_THEME,themeBefore=GS_DEFAULT_THEME,instrument=0;
     int editAddress=-1,loadInstrument=-1;float delta=0;bool saveTheme=false;
     unsigned blockedNumbers=0;uint32_t repeatAt=0,heldSince=0;
     NavInput previous{};

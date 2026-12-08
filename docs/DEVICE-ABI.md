@@ -80,6 +80,14 @@ Sector guests may additionally export `ep_aux_frame` for the Cardputer companion
 screen; it is validated as a bounded 240×135 buffer and can be shown with the
 Device guide toggle. Primary and companion drawing remain entirely guest-owned.
 
+## Optional sharp display commands
+
+Guests may additionally export `ep_draw_list` and `ep_draw_list_size` (each zero arguments, i32 result), plus `ep_aux_draw_list` / `ep_aux_draw_list_size` for an existing companion display. Both members of each pair are required. A zero byte count requests the original RGB565 fallback. Older guests and hosts remain compatible; the framebuffer is still generated.
+
+EDV1 is a little-endian stream bounded to 32768 bytes and 1024 commands. Its four-u32 header is magic `0x31564445`, profile width, profile height, command count. Each 32-byte command contains u32 operation and RGB565 color, five float32 values (x,y,width,height,radius), and u32 text length, followed immediately by up to159 printable ASCII text bytes. Operations are1filled rectangle,2line (width/height fields hold endpoint coordinates),3filled rounded rectangle,4text (width/height give the guest's text footprint). Coordinates are profile pixels. Hosts reject unknown operations, invalid colors, malformed lengths, nonfinite/out-of-range coordinates and trailing bytes. Geometry magnitude is capped at4096.
+
+`Runtime/DrawList.hpp` records into fixed guest storage; overflow falls back to the framebuffer. AMSynth's shared UI emits both representations without changing hardware output, control behavior or DSP. Apple draws the stream through SwiftUI Canvas at Retina resolution; the browser uses destination-size/device-pixel-ratio canvas storage and antialiased paths/fonts. The guide uses the same path. No instrument-specific display dispatch is added to hosts. Old `.epstate` files embed their old module and retain its original framebuffer behavior until that module is replaced; no silent state/module migration occurs.
+
 ## Inputs
 
 | Type | a | b | c |
@@ -170,3 +178,27 @@ and control conventions, but runs serially and resamples its fixed 44.1 kHz engi
 to the host rate. Its physical port uses two cores for CPU headroom. Neither that
 source sharing nor desktop timing proves a WASM module fits/runs on the ADV.
 A generic board adapter and measured SD-loadable execution are still needed.
+
+### Optional native UI metadata
+
+`ep_ui_metadata() -> i32` points to eight aligned little-endian uint32 words.
+Words 0–6 are RGB565 accent, alternate, surface, text, inverse, background and
+chrome colors; word 7 is the selected control mask (bits 0–7). The native host
+validates and snapshots these on the existing tick owner. Omitted exports use
+neutral host colors and no selection. The fixed ABI 2 feedback layout is unchanged.
+
+AMSynth app shortcuts: Z/X changes keyboard octave; Fn+Z/X changes pad base
+by 12 semitones, clamped to MIDI 0–127. On the touch keyboard Fn latches; tap
+it again to return to ordinary Z/X. Global 7 and 8 select Scale and Root.
+
+### AMSynth virtual preset state
+
+The shared hardware preset menu runs inside the portable AMSynth guest, with
+64 virtual SD slots and a nine-patch factory bank. Modified banks use opaque
+state magic `0x414d000a`: the existing 332-byte core followed by 64 one-byte
+occupied-override flags, 64 CRC-protected 208-byte v7 sound files, a 208-byte
+last-overwrite backup and its uint32 slot index (64 means absent). Total 13,920
+bytes. All extension fields and occupied preset files are validated before any
+state is applied. Unmodified factory banks use v9's 332-byte layout. Hosts remain
+instrument-independent and do not interpret this storage. Save state or AU host
+state retains the bank; automatic standalone/browser card persistence is pending.

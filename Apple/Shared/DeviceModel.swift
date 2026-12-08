@@ -6,6 +6,8 @@ final class DeviceModel {
     let unit: EPDeviceAudioUnit
     let display = DeviceDisplayModel()
     let auxiliaryDisplay = DeviceDisplayModel()
+    var palette: [UInt16] = []
+    var selectedControls: UInt32 = 0
     var controls = Array(repeating: DeviceControl(), count: 8)
     var pads = Array(repeating: "", count: 16)
     var hints = Array(repeating: "", count: 128)
@@ -47,6 +49,10 @@ final class DeviceModel {
     }
     func poll() {
         let s = unit.deviceSnapshot()
+        let nextPalette = (s["palette"] as? [NSNumber] ?? []).map { $0.uint16Value }
+        if nextPalette != palette { palette = nextPalette }
+        let selection = (s["selectedControls"] as? NSNumber)?.uint32Value ?? 0
+        if selection != selectedControls { selectedControls = selection }
         if let title = s["title"] as? String, name != title { name = title }
         if let raw = s["controls"] as? [[String: Any]] {
             let next = raw.map { DeviceControl(label: $0["label"] as? String ?? "", value: $0["value"] as? String ?? "", position: ($0["position"] as? NSNumber)?.doubleValue ?? 0, enabled: ($0["enabled"] as? NSNumber)?.boolValue ?? false) }
@@ -58,10 +64,10 @@ final class DeviceModel {
         if let next = s["hints"] as? [String], next != hints { hints = next }
         if (s["faulted"] as? NSNumber)?.boolValue == true { error = "The module stopped after a runtime fault. Load it again to restart." }
         if let data = s["auxiliary"] as? Data, !data.isEmpty {
-            if auxiliaryBytes != data { auxiliaryBytes = data; auxiliaryDisplay.update(data, width: 240, height: 135) }
-        } else { auxiliaryBytes = Data(); if auxiliaryDisplay.image != nil { auxiliaryDisplay.image = nil } }
-        if let pixels = s["pixels"] as? Data, pixels != imageBytes {
-            imageBytes = pixels; display.update(pixels, width: (s["width"] as? NSNumber)?.intValue ?? 240, height: (s["height"] as? NSNumber)?.intValue ?? 135)
+            auxiliaryBytes = data; auxiliaryDisplay.update(data, width: 240, height: 135, drawing: s["auxiliaryDrawing"] as? Data ?? Data())
+        } else { auxiliaryBytes = Data(); if auxiliaryDisplay.hasContent { auxiliaryDisplay.image = nil; auxiliaryDisplay.drawing = nil } }
+        if let pixels = s["pixels"] as? Data {
+            imageBytes = pixels; display.update(pixels, width: (s["width"] as? NSNumber)?.intValue ?? 240, height: (s["height"] as? NSNumber)?.intValue ?? 135, drawing: s["drawing"] as? Data ?? Data())
         }
     }
     func exportState() async throws -> Data {

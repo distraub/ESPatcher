@@ -30,9 +30,10 @@ struct CardputerKeyboard: View {
         .onChange(of: model.editorGeneration) { _, _ in model.keyboard.cancel(prefix: "virtual:", model: model) }
     }
     private func title(_ key: String) -> String {
-        ["escape":"esc", "delete":"del", "shift":"Aa", "return":"ok", " ":"space"][key] ?? key.uppercased()
+        ["escape":"esc", "delete":"del", "shift":"Aa", "return":"ok", " ":"space", ";":"↑", ",":"←", ".":"↓", "/":"→"][key] ?? key.uppercased()
     }
     private func detail(_ key: String) -> String {
+        if [";", ",", ".", "/"].contains(key) { return key }
         if key.count == 1, let char = key.first, let note = SynthModel.keys.firstIndex(of: char) {
             return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B","C"][note]
         }

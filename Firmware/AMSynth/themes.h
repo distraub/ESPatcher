@@ -43,4 +43,4 @@ static const GSTheme gs_themes[] = {
 {"Foam Sea",0xa9c5,0x38c,0xcefa,0x1144,0xffff,0xefbe,0x640e},
 };
 #define GS_THEME_COUNT 38
-#define GS_DEFAULT_THEME 24
+#define GS_DEFAULT_THEME 0

@@ -16,8 +16,20 @@ cp Firmware/Modules/*.epwasm "$work/DefaultDevice.app/Contents/Resources/Modules
 printf '%s' '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>DefaultDevice</string><key>CFBundleIdentifier</key><string>net.matheusound.device-au-test</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>' > "$work/DefaultDevice.app/Contents/Info.plist"
 clang++ -std=c++20 -O2 -fobjc-arc -fblocks Tests/default_device_auv3.mm Apple/Shared/DeviceAudioUnit.mm "$work/"*.o -fsanitize=address -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$work/DefaultDevice.app/Contents/MacOS/DefaultDevice"
 "$work/DefaultDevice.app/Contents/MacOS/DefaultDevice"
+python3 Tools/generate_factory_presets.py --check
+clang -std=gnu11 -O2 -fsanitize=address,undefined Tests/device_format.c Runtime/format.c -o "$work/format"
+"$work/format"
+node Tests/virtual_presets.mjs
+node Tests/device_sliding.mjs
 node Tests/device_browser.mjs
 node Tests/device_worklet.mjs
+node Tests/device_drawing.mjs
+swiftc -parse-as-library Apple/Shared/DeviceContactState.swift Tests/device_contacts.swift -o "$work/contacts"
+"$work/contacts"
+swiftc -parse-as-library Apple/Shared/DeviceContactState.swift Apple/Shared/DeviceContactRegion.swift Apple/Shared/DeviceContactPath.swift Tests/device_sliding.swift -o "$work/sliding"
+"$work/sliding"
+swiftc Apple/Shared/DeviceDrawingCommand.swift Tests/device_drawing.swift -o "$work/drawing-swift"
+"$work/drawing-swift"
 clang++ -std=c++17 -O1 -g -fsanitize=address,undefined Tests/amsynth_presets.cpp -o "$work/presets"
 "$work/presets"
 clang -std=gnu11 -O2 -ffp-contract=off -fsanitize=address,undefined -c Device/ADV/src/analog.c -o "$work/oscillator2.o"

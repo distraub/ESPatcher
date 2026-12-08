@@ -13,7 +13,9 @@
 		0169EA4E60D0FB72D522D471 /* m3_emit.c in Sources */ = {isa = PBXBuildFile; fileRef = 416DF35699DACF93FF93AB80 /* m3_emit.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		01D099A75A5918ED0C002CBA /* GlitchSynthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EC6BD796307227E2C06C54 /* GlitchSynthApp.swift */; };
 		09733CA7CD709BACE2F28A4D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACBD9D8B478C50C8BD006802 /* Assets.xcassets */; };
+		0CFB5A59EE4002BCE56E2F7F /* DeviceVectorDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */; };
 		0DAE22E4F1138C5BD1728D01 /* DeviceControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3AD2A277E5EB041B659A69 /* DeviceControl.swift */; };
+		0DEC0B1CA112A5A107807427 /* DeviceTouchSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */; };
 		0DF9C144945030BA17A6F5C4 /* m3_parse.c in Sources */ = {isa = PBXBuildFile; fileRef = 461551DFEE6ABBE727E599F3 /* m3_parse.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		0F58E9AD45D789BAA9813CAD /* iOS-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9E78A40268F6EDA4713F45A3 /* iOS-Info.plist */; };
 		109C20FACFDC8B18D7E03649 /* m3_info.c in Sources */ = {isa = PBXBuildFile; fileRef = 46CE2A6E7C273CF274B811EE /* m3_info.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
@@ -21,7 +23,9 @@
 		1295CFB898972C52E9108F89 /* DeviceStateFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DE8CC46630FCF6F7EEE323 /* DeviceStateFile.swift */; };
 		12D700EBDDE061294E43D2BF /* DeviceKnob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F2C22B46ADE951962ECE87 /* DeviceKnob.swift */; };
 		135369183424BA85E3C7B752 /* DeviceDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51CDD6877624CE973B481113 /* DeviceDisplay.swift */; };
+		13E790090888F7DCCBB4A656 /* DeviceVectorDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */; };
 		15A51E81A987CD24078E5FE9 /* DeviceDisplayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E42981F0AFFDD600C1BB0 /* DeviceDisplayModel.swift */; };
+		15B2A506C296DB6CC6280A55 /* DeviceMouseSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */; };
 		1617DF16EA0C67774341C65A /* m3_exec.c in Sources */ = {isa = PBXBuildFile; fileRef = C00EA6D74337A2CF9FE3CFCA /* m3_exec.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		17C5F1C0DCAF24A303F5F54A /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 7EC4A301ADB7D9A536CBA833 /* LICENSE */; };
 		19A39D53AF4BC8F7D20BB323 /* m3_info.c in Sources */ = {isa = PBXBuildFile; fileRef = 46CE2A6E7C273CF274B811EE /* m3_info.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
@@ -40,13 +44,22 @@
 		2DE7192E19E3149B3752C238 /* AudioHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464250D71DCC9B0CCC66EDF8 /* AudioHost.swift */; };
 		31AF3A0816A56B07F3589C1B /* m3_parse.c in Sources */ = {isa = PBXBuildFile; fileRef = 461551DFEE6ABBE727E599F3 /* m3_parse.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		31D7B7C5B2DA8FE8BCD27A0C /* m3_function.c in Sources */ = {isa = PBXBuildFile; fileRef = 92D758BEBF7AD59344ABF692 /* m3_function.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		32416612F6358F517789E354 /* DeviceContactRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */; };
+		327C19F3DB32F49A1B42F632 /* DeviceContactRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */; };
 		32C95B7022013629E6BE1CDE /* gs_sandbox.c in Sources */ = {isa = PBXBuildFile; fileRef = 80E044C154B540967F02FC36 /* gs_sandbox.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG"; }; };
+		335700812FA1BDCD57D96064 /* DeviceTouchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */; };
 		338EB099EDFE704FE7F33422 /* m3_core.c in Sources */ = {isa = PBXBuildFile; fileRef = D68A05AC79D62A2A21332645 /* m3_core.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		36A57ECBFD0B08C6ADA50A1B /* DeviceTouchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */; };
 		39679CA48FDED2F358250468 /* Modules in Resources */ = {isa = PBXBuildFile; fileRef = D4855DA8D023FA1B6C663A56 /* Modules */; };
+		3D23C015FB536FE7A55C39B5 /* DeviceContactPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */; };
+		3E7EC8DA53799FE4F723D7CB /* DeviceContactRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */; };
+		408252E67FFA0ECCAE887D81 /* DeviceTouchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */; };
+		42AB0B8C0C691775C16C8B03 /* DeviceContactPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */; };
 		461B5B83737F7FB659F1DE84 /* gs_sandbox.c in Sources */ = {isa = PBXBuildFile; fileRef = 80E044C154B540967F02FC36 /* gs_sandbox.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG"; }; };
 		46A76C9ECAAAF1054C4EE5FF /* StudioKnobFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7138D5C9A0596467DDEA3D /* StudioKnobFace.swift */; };
 		49D2FA81EDAA605B6C39B47F /* Library in Resources */ = {isa = PBXBuildFile; fileRef = 90146FB52A55569EA7E4C55F /* Library */; };
 		4E29D0C2CB93D85033F6F018 /* StudioKnobIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */; };
+		4EA80C3BB33A1968DAFCC2CD /* DeviceMouseSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */; };
 		50E40659551B78BD411375D4 /* m3_emit.c in Sources */ = {isa = PBXBuildFile; fileRef = 416DF35699DACF93FF93AB80 /* m3_emit.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		50FF6829BF0701E9602650DB /* Library in Resources */ = {isa = PBXBuildFile; fileRef = 90146FB52A55569EA7E4C55F /* Library */; };
 		53078482EDBD7B1730DF20D6 /* DeviceSendable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254DF53F327BE66EA2E9A9FC /* DeviceSendable.swift */; };
@@ -54,6 +67,7 @@
 		54EB99AC4A8471AA9C3704CB /* ESPatcherMacAU.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F670D4352DC26758110A992E /* ESPatcherMacAU.appex */; settings = {ATTRIBUTES = (); }; };
 		55A68D7A0C8B3C9C20667E45 /* StudioKnobIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */; };
 		565CC3599BB6F764825F4E5F /* AudioUnitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F5E210B8CF01C3B63B2725 /* AudioUnitViewController.swift */; };
+		57FB967474DBD69695CCD38A /* DeviceTouchSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */; };
 		58FC8BB2256BCD95BE6132CE /* HostMIDIInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E4F6D761B1D25FFFFDD126 /* HostMIDIInput.swift */; };
 		5915A03709825BC935E1B01A /* m3_parse.c in Sources */ = {isa = PBXBuildFile; fileRef = 461551DFEE6ABBE727E599F3 /* m3_parse.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		5AD8D7FF87CD3FF5C58D1141 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 7EC4A301ADB7D9A536CBA833 /* LICENSE */; };
@@ -69,10 +83,14 @@
 		6B38D0FC7B9FE90B6DC115AF /* DeviceStateDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A367E659A4CAAFE1B9F00AE /* DeviceStateDocument.swift */; };
 		6D1B02827AE87EA88A02EE71 /* m3_code.c in Sources */ = {isa = PBXBuildFile; fileRef = C13477DCAC8483632404FD66 /* m3_code.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		6D6E832BA72EA80818FD16DC /* StudioKnobIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */; };
+		6DC9DDA9F74B7293EE861EF1 /* DeviceMouseControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */; };
 		718CA5BE1620607B4FE3677E /* m3_compile.c in Sources */ = {isa = PBXBuildFile; fileRef = 6447919CC616596A80FF8C3D /* m3_compile.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		71A0E4567ED65E13071B675C /* DeviceContactState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */; };
+		737A018CE11677CB552A3A6F /* DeviceMouseSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */; };
 		745FAE238BCDB689A9A3F8F7 /* DeviceSendable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254DF53F327BE66EA2E9A9FC /* DeviceSendable.swift */; };
 		75CE2CC14D26510F01869575 /* DeviceStateDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A367E659A4CAAFE1B9F00AE /* DeviceStateDocument.swift */; };
 		75D639BCE55CB343AF012008 /* DeviceControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3AD2A277E5EB041B659A69 /* DeviceControl.swift */; };
+		766AFCDCFFC3485E95C93AB4 /* DeviceTouchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */; };
 		76819C276966EB4FB9B9B2B9 /* m3_bind.c in Sources */ = {isa = PBXBuildFile; fileRef = 8DB22A17BAF3531D50651431 /* m3_bind.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		7A9BCC29F24A6C989EFBE5F4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACBD9D8B478C50C8BD006802 /* Assets.xcassets */; };
 		7C2F100B42BCF443E1AA2874 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AA869A830E824CE7FD08C2 /* DeviceView.swift */; };
@@ -90,10 +108,15 @@
 		870F67D66AD9932485D75867 /* m3_env.c in Sources */ = {isa = PBXBuildFile; fileRef = 3ED012F59D60A92F54902DDD /* m3_env.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		8CCA33C0FD5FFBDA51247492 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D9B0FDBBF31003A4F943ED /* DeviceKey.swift */; };
 		8CCAE05B5C37AD8A31DDF0EE /* DeviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347FDB1EB8D2EE87F5575F33 /* DeviceModel.swift */; };
+		8CD67117157DBE9E4B48F6B7 /* DeviceDrawingCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */; };
+		8D4D7E9A6048535B1B0C3014 /* DeviceVectorDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */; };
 		8DD3B44D5ABB4FB1F2B6386B /* DeviceDisplayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E42981F0AFFDD600C1BB0 /* DeviceDisplayModel.swift */; };
 		8DD7F997AE750E93E43700AE /* DeviceDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51CDD6877624CE973B481113 /* DeviceDisplay.swift */; };
+		90178D7DE11D2FC5BF1281D4 /* DeviceContactRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */; };
+		9025C02332CD405EABF6D6BC /* DeviceContactPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */; };
 		9082ABF02BEA45227B2F27FD /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AA869A830E824CE7FD08C2 /* DeviceView.swift */; };
 		90C385146E2B8BA53AA289E9 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D9B0FDBBF31003A4F943ED /* DeviceKey.swift */; };
+		9BACEC7FCF14C22C18E16039 /* DeviceMouseControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */; };
 		9DBAA5E6913DF280470536FA /* m3_emit.c in Sources */ = {isa = PBXBuildFile; fileRef = 416DF35699DACF93FF93AB80 /* m3_emit.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		9E1ED9A5A5E7D9CFC9079F0C /* SynthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EBD50D3B295EB11650C6D2 /* SynthTheme.swift */; };
 		A747BA596A4E834C340F9C76 /* m3_bind.c in Sources */ = {isa = PBXBuildFile; fileRef = 8DB22A17BAF3531D50651431 /* m3_bind.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
@@ -109,16 +132,22 @@
 		BA92BAC5CDEC0D3D4A40A149 /* StudioKnobIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */; };
 		BB1AE91BBCBB90C1CDF4AF8F /* m3_optimize.c in Sources */ = {isa = PBXBuildFile; fileRef = 4A683B305609F4A292D78849 /* m3_optimize.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		BB9191DCCDF9312F11A0F094 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AA869A830E824CE7FD08C2 /* DeviceView.swift */; };
+		BBF42521ABD7E6014E5761A3 /* DeviceContactState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */; };
 		BCEDB4E86CFD1DE0E68BB5D1 /* m3_bind.c in Sources */ = {isa = PBXBuildFile; fileRef = 8DB22A17BAF3531D50651431 /* m3_bind.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		BD63CC9131C663CADB17B353 /* DeviceMouseControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */; };
 		BFD7CC82E5F25A26F7FCB6F5 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D9B0FDBBF31003A4F943ED /* DeviceKey.swift */; };
 		C318D29F09DF34EA40EB85C3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ACBD9D8B478C50C8BD006802 /* Assets.xcassets */; };
 		C353F564C0EE8AC2463E9148 /* DeviceStateFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DE8CC46630FCF6F7EEE323 /* DeviceStateFile.swift */; };
+		C48EEF397DE2E04858019957 /* DeviceTouchSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */; };
 		CA5A85C222FF2E740F2D5C99 /* DeviceAudioUnit.mm in Sources */ = {isa = PBXBuildFile; fileRef = AAC7BD233E23E22C899B5815 /* DeviceAudioUnit.mm */; };
 		CEFB17F088F19F53506345C7 /* m3_env.c in Sources */ = {isa = PBXBuildFile; fileRef = 3ED012F59D60A92F54902DDD /* m3_env.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		CEFDE1DD73232EA298707999 /* DeviceStateDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A367E659A4CAAFE1B9F00AE /* DeviceStateDocument.swift */; };
+		CFD3A8DD5A397550C4BD905A /* DeviceVectorDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */; };
 		D02E89F7BD9C209D21DC7B81 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 7EC4A301ADB7D9A536CBA833 /* LICENSE */; };
+		D349E36223040E83A039DAD4 /* DeviceContactPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */; };
 		D50D46C05B4D708A0E9526DD /* DeviceKnob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F2C22B46ADE951962ECE87 /* DeviceKnob.swift */; };
 		D9021B2ED973D842875B6318 /* DeviceControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3AD2A277E5EB041B659A69 /* DeviceControl.swift */; };
+		D9ECECE05EB6C7C64499936E /* DeviceDrawingCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */; };
 		DB4320436C7581E98F65D5A5 /* m3_env.c in Sources */ = {isa = PBXBuildFile; fileRef = 3ED012F59D60A92F54902DDD /* m3_env.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		DBDCE11DB6E264E5407F4F7A /* AudioUnitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F5E210B8CF01C3B63B2725 /* AudioUnitViewController.swift */; };
 		DC19974B3076ADE0E0253F48 /* AudioHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464250D71DCC9B0CCC66EDF8 /* AudioHost.swift */; };
@@ -129,15 +158,22 @@
 		E53123F23FE50CA786A5A99E /* m3_function.c in Sources */ = {isa = PBXBuildFile; fileRef = 92D758BEBF7AD59344ABF692 /* m3_function.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		E536FEF69D39F95CCDE176A9 /* DeviceAudioUnit.mm in Sources */ = {isa = PBXBuildFile; fileRef = AAC7BD233E23E22C899B5815 /* DeviceAudioUnit.mm */; };
 		E612A1AAEFCC53BF43C89F67 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AA869A830E824CE7FD08C2 /* DeviceView.swift */; };
+		E6729B31A0A520D1E9E3F5A3 /* DeviceDrawingCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */; };
 		E6A47080BD8F4369D04FE70F /* HostMIDIInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E4F6D761B1D25FFFFDD126 /* HostMIDIInput.swift */; };
 		E78EED01D615F9394211708E /* m3_function.c in Sources */ = {isa = PBXBuildFile; fileRef = 92D758BEBF7AD59344ABF692 /* m3_function.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		E9CF5EC44011C35AC3C2C1BF /* DeviceMouseControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */; };
+		ED1ED7D2A16C2C0EFBB505F8 /* DeviceMouseSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */; };
+		EE043A4BEF061D4A21F01FFB /* DeviceDrawingCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */; };
 		EE6311D83ED8D665069E9AF1 /* DeviceStateFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DE8CC46630FCF6F7EEE323 /* DeviceStateFile.swift */; };
+		EF2BDAEC07F60BA19462F44C /* DeviceTouchSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */; };
 		EFFA46D636BE8B81B23E9660 /* DeviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347FDB1EB8D2EE87F5575F33 /* DeviceModel.swift */; };
+		F04274E7C33F26F6F66764F3 /* DeviceContactState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */; };
 		F24C6234F755B71BE1EC0683 /* GlitchSynthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EC6BD796307227E2C06C54 /* GlitchSynthApp.swift */; };
 		F2D30A8630374D0BAA4F76B2 /* m3_info.c in Sources */ = {isa = PBXBuildFile; fileRef = 46CE2A6E7C273CF274B811EE /* m3_info.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		F2F6D151E038BA349F4AA523 /* m3_optimize.c in Sources */ = {isa = PBXBuildFile; fileRef = 4A683B305609F4A292D78849 /* m3_optimize.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		F3904EFF124081FDD8442FBB /* m3_info.c in Sources */ = {isa = PBXBuildFile; fileRef = 46CE2A6E7C273CF274B811EE /* m3_info.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		F5C2E159788916E645FB965E /* m3_optimize.c in Sources */ = {isa = PBXBuildFile; fileRef = 4A683B305609F4A292D78849 /* m3_optimize.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
+		FA522EB1CE12362C1BCDACB2 /* DeviceContactState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */; };
 		FB382D0635ED740C2FE0985B /* m3_core.c in Sources */ = {isa = PBXBuildFile; fileRef = D68A05AC79D62A2A21332645 /* m3_core.c */; settings = {COMPILER_FLAGS = "-O3 -DNASSERTS -UDEBUG -fomit-frame-pointer -Wno-shorten-64-to-32 -Wno-unused-variable -Wno-strict-prototypes"; }; };
 		FDB061DCFDAE9D3262B7FB25 /* SynthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EBD50D3B295EB11650C6D2 /* SynthTheme.swift */; };
 		FF4969DC5DDDFFAB128E6B3D /* StudioKnobFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7138D5C9A0596467DDEA3D /* StudioKnobFace.swift */; };
@@ -191,22 +227,29 @@
 		09F2C22B46ADE951962ECE87 /* DeviceKnob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKnob.swift; sourceTree = "<group>"; };
 		09F3872CA269AB22FDF8C985 /* Scope.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Scope.hpp; sourceTree = "<group>"; };
 		0A367E659A4CAAFE1B9F00AE /* DeviceStateDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceStateDocument.swift; sourceTree = "<group>"; };
+		157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTouchControl.swift; sourceTree = "<group>"; };
 		19AE880D927AEF9A83EAFC98 /* Mac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Mac-Info.plist"; sourceTree = "<group>"; };
+		1F24BB9D2B95F6DF3D67F72F /* PageMIDIMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PageMIDIMap.hpp; sourceTree = "<group>"; };
 		21D7DF6A24655A26B8E61F96 /* ESPatcherIOSAU.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ESPatcherIOSAU.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		24D44C0209C96BF9F83C6EE2 /* WasmInstrument.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = WasmInstrument.hpp; sourceTree = "<group>"; };
 		254DF53F327BE66EA2E9A9FC /* DeviceSendable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSendable.swift; sourceTree = "<group>"; };
 		31D9B0FDBBF31003A4F943ED /* DeviceKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKey.swift; sourceTree = "<group>"; };
 		347FDB1EB8D2EE87F5575F33 /* DeviceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModel.swift; sourceTree = "<group>"; };
+		3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceTouchSurface.swift; sourceTree = "<group>"; };
 		3ED012F59D60A92F54902DDD /* m3_env.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_env.c; sourceTree = "<group>"; };
 		416DF35699DACF93FF93AB80 /* m3_emit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_emit.c; sourceTree = "<group>"; };
 		461551DFEE6ABBE727E599F3 /* m3_parse.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_parse.c; sourceTree = "<group>"; };
 		464250D71DCC9B0CCC66EDF8 /* AudioHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioHost.swift; sourceTree = "<group>"; };
 		46CE2A6E7C273CF274B811EE /* m3_info.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_info.c; sourceTree = "<group>"; };
+		4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContactPath.swift; sourceTree = "<group>"; };
 		49518A131B1FA2C0F874C432 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		4A683B305609F4A292D78849 /* m3_optimize.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_optimize.c; sourceTree = "<group>"; };
+		4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceVectorDisplay.swift; sourceTree = "<group>"; };
 		4F3AD2A277E5EB041B659A69 /* DeviceControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceControl.swift; sourceTree = "<group>"; };
 		51CDD6877624CE973B481113 /* DeviceDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDisplay.swift; sourceTree = "<group>"; };
 		6447919CC616596A80FF8C3D /* m3_compile.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_compile.c; sourceTree = "<group>"; };
+		71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMouseSurface.swift; sourceTree = "<group>"; };
+		7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMouseControl.swift; sourceTree = "<group>"; };
 		770315505A0F5BDB0CD7F09A /* m3_module.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_module.c; sourceTree = "<group>"; };
 		77B6863E337A479CE2CD7F77 /* Synth.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Synth.hpp; sourceTree = "<group>"; };
 		7EC4A301ADB7D9A536CBA833 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
@@ -217,6 +260,7 @@
 		90ED18680BCA4A5F47441253 /* DeviceAudioUnit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeviceAudioUnit.h; sourceTree = "<group>"; };
 		92D758BEBF7AD59344ABF692 /* m3_function.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_function.c; sourceTree = "<group>"; };
 		93DE8CC46630FCF6F7EEE323 /* DeviceStateFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceStateFile.swift; sourceTree = "<group>"; };
+		9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContactState.swift; sourceTree = "<group>"; };
 		9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioKnobIndicator.swift; sourceTree = "<group>"; };
 		9E78A40268F6EDA4713F45A3 /* iOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "iOS-Info.plist"; sourceTree = "<group>"; };
 		A0F5E210B8CF01C3B63B2725 /* AudioUnitViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioUnitViewController.swift; sourceTree = "<group>"; };
@@ -226,11 +270,13 @@
 		ABEF587C33BAA6555F136E50 /* InstrumentPackage.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = InstrumentPackage.hpp; sourceTree = "<group>"; };
 		ACBD9D8B478C50C8BD006802 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AD7E42981F0AFFDD600C1BB0 /* DeviceDisplayModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDisplayModel.swift; sourceTree = "<group>"; };
+		AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContactRegion.swift; sourceTree = "<group>"; };
 		BC02C6F88051D704DCF1A6FC /* DeviceRuntime.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DeviceRuntime.hpp; sourceTree = "<group>"; };
 		BF6F2DD692B00EFB43438DC8 /* MIDIMap.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MIDIMap.hpp; sourceTree = "<group>"; };
 		C00EA6D74337A2CF9FE3CFCA /* m3_exec.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_exec.c; sourceTree = "<group>"; };
 		C13477DCAC8483632404FD66 /* m3_code.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = m3_code.c; sourceTree = "<group>"; };
 		C2CB8531E6AEE11EE9910851 /* Navigation.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Navigation.hpp; sourceTree = "<group>"; };
+		CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDrawingCommand.swift; sourceTree = "<group>"; };
 		CF7138D5C9A0596467DDEA3D /* StudioKnobFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioKnobFace.swift; sourceTree = "<group>"; };
 		D3EBD50D3B295EB11650C6D2 /* SynthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynthTheme.swift; sourceTree = "<group>"; };
 		D4855DA8D023FA1B6C663A56 /* Modules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Modules; path = Firmware/Modules; sourceTree = SOURCE_ROOT; };
@@ -284,6 +330,7 @@
 				ABEF587C33BAA6555F136E50 /* InstrumentPackage.hpp */,
 				BF6F2DD692B00EFB43438DC8 /* MIDIMap.hpp */,
 				C2CB8531E6AEE11EE9910851 /* Navigation.hpp */,
+				1F24BB9D2B95F6DF3D67F72F /* PageMIDIMap.hpp */,
 				09F3872CA269AB22FDF8C985 /* Scope.hpp */,
 				77B6863E337A479CE2CD7F77 /* Synth.hpp */,
 				24D44C0209C96BF9F83C6EE2 /* WasmInstrument.hpp */,
@@ -321,15 +368,24 @@
 				EA3AB3652D56EF3AA02D528E /* Bridge.h */,
 				90ED18680BCA4A5F47441253 /* DeviceAudioUnit.h */,
 				AAC7BD233E23E22C899B5815 /* DeviceAudioUnit.mm */,
+				4919CB3BEF98CDBA42EB82C1 /* DeviceContactPath.swift */,
+				AE7AEB4CAC5892A53E316EB5 /* DeviceContactRegion.swift */,
+				9734BD31B1B5456D1F41CCC2 /* DeviceContactState.swift */,
 				4F3AD2A277E5EB041B659A69 /* DeviceControl.swift */,
 				51CDD6877624CE973B481113 /* DeviceDisplay.swift */,
 				AD7E42981F0AFFDD600C1BB0 /* DeviceDisplayModel.swift */,
+				CAD7C1E60F9384EFE35ED4FE /* DeviceDrawingCommand.swift */,
 				31D9B0FDBBF31003A4F943ED /* DeviceKey.swift */,
 				09F2C22B46ADE951962ECE87 /* DeviceKnob.swift */,
 				347FDB1EB8D2EE87F5575F33 /* DeviceModel.swift */,
+				7411E8F22343F4047C3B4406 /* DeviceMouseControl.swift */,
+				71107A9DB3BF7895E9720B9A /* DeviceMouseSurface.swift */,
 				254DF53F327BE66EA2E9A9FC /* DeviceSendable.swift */,
 				0A367E659A4CAAFE1B9F00AE /* DeviceStateDocument.swift */,
 				93DE8CC46630FCF6F7EEE323 /* DeviceStateFile.swift */,
+				157F67658CB2EDC655F07662 /* DeviceTouchControl.swift */,
+				3D5723AC72D8F00AB8EDA398 /* DeviceTouchSurface.swift */,
+				4C7F4E61AD17DEF30CC3F6A3 /* DeviceVectorDisplay.swift */,
 				D8AA869A830E824CE7FD08C2 /* DeviceView.swift */,
 				CF7138D5C9A0596467DDEA3D /* StudioKnobFace.swift */,
 				9AF31D85527FF736FE3E4AA7 /* StudioKnobIndicator.swift */,
@@ -541,15 +597,24 @@
 			files = (
 				DBDCE11DB6E264E5407F4F7A /* AudioUnitViewController.swift in Sources */,
 				AD1FDFBBD35A3DA88908C24A /* DeviceAudioUnit.mm in Sources */,
+				42AB0B8C0C691775C16C8B03 /* DeviceContactPath.swift in Sources */,
+				32416612F6358F517789E354 /* DeviceContactRegion.swift in Sources */,
+				FA522EB1CE12362C1BCDACB2 /* DeviceContactState.swift in Sources */,
 				0DAE22E4F1138C5BD1728D01 /* DeviceControl.swift in Sources */,
 				1D3763706C4575DD6FBBF4CA /* DeviceDisplay.swift in Sources */,
 				294D88D73457CCA238B95BCE /* DeviceDisplayModel.swift in Sources */,
+				E6729B31A0A520D1E9E3F5A3 /* DeviceDrawingCommand.swift in Sources */,
 				BFD7CC82E5F25A26F7FCB6F5 /* DeviceKey.swift in Sources */,
 				AB4D881217A25F92354FEF48 /* DeviceKnob.swift in Sources */,
 				DEE2544A66E8CE4783F47F99 /* DeviceModel.swift in Sources */,
+				E9CF5EC44011C35AC3C2C1BF /* DeviceMouseControl.swift in Sources */,
+				737A018CE11677CB552A3A6F /* DeviceMouseSurface.swift in Sources */,
 				5EFA470F107936D79829EE7D /* DeviceSendable.swift in Sources */,
 				A9AC79F0E1487769177A038E /* DeviceStateDocument.swift in Sources */,
 				1295CFB898972C52E9108F89 /* DeviceStateFile.swift in Sources */,
+				408252E67FFA0ECCAE887D81 /* DeviceTouchControl.swift in Sources */,
+				0DEC0B1CA112A5A107807427 /* DeviceTouchSurface.swift in Sources */,
+				8D4D7E9A6048535B1B0C3014 /* DeviceVectorDisplay.swift in Sources */,
 				BB9191DCCDF9312F11A0F094 /* DeviceView.swift in Sources */,
 				46A76C9ECAAAF1054C4EE5FF /* StudioKnobFace.swift in Sources */,
 				4E29D0C2CB93D85033F6F018 /* StudioKnobIndicator.swift in Sources */,
@@ -576,15 +641,24 @@
 			files = (
 				DC19974B3076ADE0E0253F48 /* AudioHost.swift in Sources */,
 				857B8C2A3D54221F64B95406 /* DeviceAudioUnit.mm in Sources */,
+				9025C02332CD405EABF6D6BC /* DeviceContactPath.swift in Sources */,
+				327C19F3DB32F49A1B42F632 /* DeviceContactRegion.swift in Sources */,
+				BBF42521ABD7E6014E5761A3 /* DeviceContactState.swift in Sources */,
 				75D639BCE55CB343AF012008 /* DeviceControl.swift in Sources */,
 				135369183424BA85E3C7B752 /* DeviceDisplay.swift in Sources */,
 				8DD3B44D5ABB4FB1F2B6386B /* DeviceDisplayModel.swift in Sources */,
+				D9ECECE05EB6C7C64499936E /* DeviceDrawingCommand.swift in Sources */,
 				90C385146E2B8BA53AA289E9 /* DeviceKey.swift in Sources */,
 				D50D46C05B4D708A0E9526DD /* DeviceKnob.swift in Sources */,
 				EFFA46D636BE8B81B23E9660 /* DeviceModel.swift in Sources */,
+				BD63CC9131C663CADB17B353 /* DeviceMouseControl.swift in Sources */,
+				4EA80C3BB33A1968DAFCC2CD /* DeviceMouseSurface.swift in Sources */,
 				E0A1E39ABCFE1DA8FB7099EC /* DeviceSendable.swift in Sources */,
 				6B38D0FC7B9FE90B6DC115AF /* DeviceStateDocument.swift in Sources */,
 				801BE9013CEA24AFECFE2143 /* DeviceStateFile.swift in Sources */,
+				36A57ECBFD0B08C6ADA50A1B /* DeviceTouchControl.swift in Sources */,
+				C48EEF397DE2E04858019957 /* DeviceTouchSurface.swift in Sources */,
+				13E790090888F7DCCBB4A656 /* DeviceVectorDisplay.swift in Sources */,
 				7C2F100B42BCF443E1AA2874 /* DeviceView.swift in Sources */,
 				01D099A75A5918ED0C002CBA /* GlitchSynthApp.swift in Sources */,
 				E6A47080BD8F4369D04FE70F /* HostMIDIInput.swift in Sources */,
@@ -613,15 +687,24 @@
 			files = (
 				2DE7192E19E3149B3752C238 /* AudioHost.swift in Sources */,
 				E536FEF69D39F95CCDE176A9 /* DeviceAudioUnit.mm in Sources */,
+				D349E36223040E83A039DAD4 /* DeviceContactPath.swift in Sources */,
+				3E7EC8DA53799FE4F723D7CB /* DeviceContactRegion.swift in Sources */,
+				71A0E4567ED65E13071B675C /* DeviceContactState.swift in Sources */,
 				D9021B2ED973D842875B6318 /* DeviceControl.swift in Sources */,
 				8DD7F997AE750E93E43700AE /* DeviceDisplay.swift in Sources */,
 				15A51E81A987CD24078E5FE9 /* DeviceDisplayModel.swift in Sources */,
+				8CD67117157DBE9E4B48F6B7 /* DeviceDrawingCommand.swift in Sources */,
 				643F402F163F3A6DF7393CE1 /* DeviceKey.swift in Sources */,
 				12D700EBDDE061294E43D2BF /* DeviceKnob.swift in Sources */,
 				8CCAE05B5C37AD8A31DDF0EE /* DeviceModel.swift in Sources */,
+				6DC9DDA9F74B7293EE861EF1 /* DeviceMouseControl.swift in Sources */,
+				ED1ED7D2A16C2C0EFBB505F8 /* DeviceMouseSurface.swift in Sources */,
 				745FAE238BCDB689A9A3F8F7 /* DeviceSendable.swift in Sources */,
 				CEFDE1DD73232EA298707999 /* DeviceStateDocument.swift in Sources */,
 				EE6311D83ED8D665069E9AF1 /* DeviceStateFile.swift in Sources */,
+				766AFCDCFFC3485E95C93AB4 /* DeviceTouchControl.swift in Sources */,
+				EF2BDAEC07F60BA19462F44C /* DeviceTouchSurface.swift in Sources */,
+				0CFB5A59EE4002BCE56E2F7F /* DeviceVectorDisplay.swift in Sources */,
 				E612A1AAEFCC53BF43C89F67 /* DeviceView.swift in Sources */,
 				F24C6234F755B71BE1EC0683 /* GlitchSynthApp.swift in Sources */,
 				58FC8BB2256BCD95BE6132CE /* HostMIDIInput.swift in Sources */,
@@ -650,15 +733,24 @@
 			files = (
 				565CC3599BB6F764825F4E5F /* AudioUnitViewController.swift in Sources */,
 				CA5A85C222FF2E740F2D5C99 /* DeviceAudioUnit.mm in Sources */,
+				3D23C015FB536FE7A55C39B5 /* DeviceContactPath.swift in Sources */,
+				90178D7DE11D2FC5BF1281D4 /* DeviceContactRegion.swift in Sources */,
+				F04274E7C33F26F6F66764F3 /* DeviceContactState.swift in Sources */,
 				6A43B9178639957FA1C3C5ED /* DeviceControl.swift in Sources */,
 				AE6499A851B266D9091B632E /* DeviceDisplay.swift in Sources */,
 				AEB7F6BC8B77231556A6A84C /* DeviceDisplayModel.swift in Sources */,
+				EE043A4BEF061D4A21F01FFB /* DeviceDrawingCommand.swift in Sources */,
 				8CCA33C0FD5FFBDA51247492 /* DeviceKey.swift in Sources */,
 				FF88DF6EF1F2AD10AF6AE6DF /* DeviceKnob.swift in Sources */,
 				B762679F486872BA2B782768 /* DeviceModel.swift in Sources */,
+				9BACEC7FCF14C22C18E16039 /* DeviceMouseControl.swift in Sources */,
+				15B2A506C296DB6CC6280A55 /* DeviceMouseSurface.swift in Sources */,
 				53078482EDBD7B1730DF20D6 /* DeviceSendable.swift in Sources */,
 				75CE2CC14D26510F01869575 /* DeviceStateDocument.swift in Sources */,
 				C353F564C0EE8AC2463E9148 /* DeviceStateFile.swift in Sources */,
+				335700812FA1BDCD57D96064 /* DeviceTouchControl.swift in Sources */,
+				57FB967474DBD69695CCD38A /* DeviceTouchSurface.swift in Sources */,
+				CFD3A8DD5A397550C4BD905A /* DeviceVectorDisplay.swift in Sources */,
 				9082ABF02BEA45227B2F27FD /* DeviceView.swift in Sources */,
 				208B8DE75CAF544772B02E61 /* StudioKnobFace.swift in Sources */,
 				6D6E832BA72EA80818FD16DC /* StudioKnobIndicator.swift in Sources */,

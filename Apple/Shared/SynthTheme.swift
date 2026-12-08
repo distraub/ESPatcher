@@ -21,7 +21,7 @@ struct SynthTheme: Identifiable, Sendable {
         let r = Double((raw >> 11) & 31) / 31, g = Double((raw >> 5) & 63) / 63, b = Double(raw & 31) / 31
         return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
     }
-    static let defaultIndex = 24
+    static let defaultIndex = 0
     static let all: [SynthTheme] = [
         SynthTheme(id: 0, name: "GlitchBreaks", colors: [0x71f, 0xc69b, 0x2146, 0xc67b, 0x41, 0x862, 0x7412]),
         SynthTheme(id: 1, name: "BreaksGlitch", colors: [0xc69b, 0x71f, 0x2146, 0xc67b, 0x41, 0x862, 0x7412]),

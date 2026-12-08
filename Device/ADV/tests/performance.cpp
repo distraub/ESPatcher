@@ -51,5 +51,8 @@ int main(){
  input.navigation.up=false;input.navigation.numbers=128;controls.scan(input,4,emit);
  input.navigation.numbers=0;controls.scan(input,5,emit);input.navigation.up=true;
  controls.scan(input,6,emit);assert(controls.root==3);
+ input=adv::Input{};controls.scan(input,10,emit);int octave=controls.octave,base=controls.padBase;
+ input.navigation.fn=true;input.octaveUp=true;controls.scan(input,11,emit);assert(controls.octave==octave&&controls.padBase==base+12);
+ input.octaveUp=false;controls.scan(input,12,emit);input.octaveDown=true;controls.scan(input,13,emit);assert(controls.padBase==base&&controls.octave==octave);
  std::cout<<"PASS: all scale/root/pitch bounds, snapshot releases, velocity, duplicate notes, overlapping MIDI channels and keyboard ownership, upper MIDI boundary, Global 7/8 scale/root edits\n";
 }

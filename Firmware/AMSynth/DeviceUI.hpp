@@ -42,16 +42,20 @@ struct UIFrame {
         int selected=nav.section==0?nav.menu:nav.section==1?nav.browser:nav.theme;
         int first=std::max(0,std::min(count-4,selected-1));
         for(int i=first;i<std::min(count,first+4);i++){
-            int y=nav.section==0?35+(i-first)*14:44+(i-first)*17;bool active=i==selected;
+            int y=nav.section==0?35+(i-first)*14:44+(i-first)*17;bool active=i==selected&&!(nav.section==0&&nav.editing&&nav.selected()>=6);
             if(active)lcd.fillRect(3,y-2,234,14,theme.surface);
             lcd.setTextColor(active?theme.accent:theme.text,active?theme.surface:theme.background);lcd.setCursor(6,y);
             const char *label=nav.section==0?(i==0?"INSTRUMENT":i==1?"THEME":i==2?"TEMPO":i==3?"BRIGHTNESS":i==5?(controls.midiKnobMode?"MIDI LEARN / PAGE KNOBS":"MIDI LEARN / PARAMETER"):controls.parameters[39]>=.5f?"DELAY SYNC / TEMPO":"DELAY SYNC / FREE"):nav.section==1?(i==0?"AMSYNTH ANALOG":"AMSYNTH FM"):gs_themes[i].name;
             lcd.printf("%c %s",active?'>':' ',label);
         }
         if(nav.section==0){
-            lcd.setCursor(6,96);lcd.setTextColor(theme.accent,theme.background);
-            lcd.printf("7 SCALE %s",amsynth::Scale::name(controls.scale));
-            lcd.setCursor(6,109);lcd.printf("8 ROOT %s   PAD1:%d",amsynth::Scale::rootName(controls.root),controls.padBase);
+            for(int slot=6;slot<8;slot++){
+                int y=96+(slot-6)*13;bool active=nav.editing&&nav.selected()==slot;
+                if(active)lcd.fillRect(3,y-2,234,13,theme.surface);
+                lcd.setTextColor(active?theme.accent:theme.text,active?theme.surface:theme.background);lcd.setCursor(6,y);
+                if(slot==6)lcd.printf("%c7 SCALE %s",active?'>':' ',amsynth::Scale::name(controls.scale));
+                else lcd.printf("%c8 ROOT %s PAD1:%d",active?'>':' ',amsynth::Scale::rootName(controls.root),controls.padBase);
+            }
         }
         lcd.setCursor(4,123);lcd.setTextColor(theme.chrome,theme.background);
         lcd.print(nav.section==2?"Arrows preview OK save Esc back":"Arrows select OK open Esc home");

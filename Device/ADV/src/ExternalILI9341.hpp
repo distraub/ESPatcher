@@ -41,7 +41,9 @@ public:
   auto used=static_cast<lgfx::Bus_SPI*>(internalBus)->config().spi_host;
   auto b=bus_.config();b.spi_host=used==SPI2_HOST?SPI3_HOST:SPI2_HOST;
   b.pin_sclk=40;b.pin_mosi=14;b.pin_miso=-1;b.pin_dc=4;
-  b.freq_write=40000000;b.freq_read=1000000;b.spi_mode=0;b.spi_3wire=false;
+  // Long jumper wiring corrupted both synth frames and fixed color bars at 40MHz.
+  // The same panel/wiring passed at 10MHz; use the verified conservative speed.
+  b.freq_write=10000000;b.freq_read=1000000;b.spi_mode=0;b.spi_3wire=false;
   bus_.config(b);panel_.setBus(&bus_);
   auto p=panel_.config();p.pin_cs=5;p.pin_rst=3;p.pin_busy=-1;
   p.panel_width=240;p.panel_height=320;p.memory_width=240;p.memory_height=320;

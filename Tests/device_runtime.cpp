@@ -15,6 +15,21 @@ int main(){
  }
  // AMSynth owns scale/root bindings; host knows only raw page/encoder inputs.
  auto bytes=readFile(files[0].c_str());ep::DeviceRuntime a(bytes,48000);auto s=std::make_unique<ep::Snapshot>();a.event(EP_KEY,'v',1,0);a.event(EP_KEY,'v',0,0);a.event(EP_ENCODER,6,1,0);a.tick(0,*s);assert(std::string(s->feedback.controls[6].value)=="MAJOR");assert(std::string(s->feedback.pads[1].label)=="D2");
+ // Optional firmware palette and selected controls survive the native snapshot.
+ assert(s->hasUI&&s->ui[7]==64);for(unsigned i=0;i<7;i++)assert(s->ui[i]<=65535);
+ a.event(EP_KEY,'8',1,0);a.event(EP_KEY,'8',0,0);a.tick(1,*s);assert(s->ui[7]==128);
+ // Fn octave shortcuts move only pads, clamp safely, and preserve held-note release.
+ auto tap=[&](unsigned key,unsigned mods){a.event(EP_KEY,key,1,mods);a.event(EP_KEY,key,0,mods);};
+ tap('x',EP_FN);a.tick(2,*s);assert(std::string(s->feedback.pads[0].label)=="C3");
+ a.event(EP_PAD,0,100);tap('z',EP_FN);a.event(EP_PAD,0,0);a.tick(3,*s);assert(!s->faulted);assert(std::string(s->feedback.pads[0].label)=="C2");
+ for(unsigned i=0;i<20;i++)tap('z',EP_FN);a.tick(4,*s);assert(std::string(s->feedback.pads[0].label)=="C-1");
+ for(unsigned i=0;i<20;i++)tap('x',EP_FN);a.tick(5,*s);assert(std::string(s->feedback.pads[1].label)=="--");
+ auto palette=s->ui;tap('v',0);tap(EP_DOWN,0);tap(EP_ENTER,0);tap(EP_DOWN,0);a.tick(6,*s);assert(s->ui[0]!=palette[0]);
+ std::cout<<"Firmware palette, selected controls, pad octave bounds and held releases passed\n";
+ // Native runtime snapshots retain the virtual SD bank without exhausting fuel.
+ tap('s',EP_CTRL);tap(EP_RIGHT,0);tap('2',0);tap(EP_ENTER,0);a.tick(7,*s);
+ assert(!s->faulted&&s->stateBytes>332&&s->stateBytes<=EP_STATE_MAX);
+ ep::DeviceRuntime bankRestored(bytes,48000);bankRestored.restore(s->state.data(),s->stateBytes);bankRestored.tick(8,*s);assert(!s->faulted&&s->stateBytes>332);
  // Guest faults are contained after successful publication, with silence.
  for(unsigned kind=1;kind<=4;kind++){auto file="Tests/Fixtures/Device/fault-"+std::to_string(kind)+".epwasm";ep::DeviceRuntime bad(readFile(file.c_str()),48000);bad.event(EP_CONTROL,7,1,0);float l[128],r[128];if(kind==4)bad.tick(0,*s);bad.render(l,r,128);assert(bad.faulted());for(float x:l)assert(x==0);}
  std::cout<<"Fuel, invalid PCM/frame pointers, nonfinite audio: fail closed passed\n";

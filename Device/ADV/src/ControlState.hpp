@@ -101,7 +101,8 @@ struct Controls {
             instrument=input.bell?1:0;silence(input,emit);emit(Event{Kind::Instrument,uint8_t(instrument),0});reset=true;
         }
         if((input.octaveDown&&!previous.octaveDown)||(input.octaveUp&&!previous.octaveUp)){
-            octave=std::clamp(octave+(input.octaveUp?1:-1),1,7);
+            if(input.navigation.fn)padBase=std::clamp(padBase+(input.octaveUp?12:-12),0,127);
+            else octave=std::clamp(octave+(input.octaveUp?1:-1),1,7);
         }
         if(input.next&&!previous.next)selected=selected==3?5:selected==5?0:selected==2?4:selected==4?6:selected==6?7:selected==7?3:selected+1;
         if(input.themeNext&&!previous.themeNext)theme=(theme+1)%GS_THEME_COUNT;

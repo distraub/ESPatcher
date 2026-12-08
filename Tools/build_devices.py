@@ -27,9 +27,9 @@ def build(source,dest,identifier,name,memory=262144,extra=(),target="cardputer-a
    for index,item in enumerate(inputs):
     cpp=item.suffix in ['.cpp','.cc'];obj=Path(folder)/f'{index}.o';objects.append(str(obj))
     subprocess.run([str(SDK/('bin/clang++' if cpp else 'bin/clang')),'-O2','-mno-bulk-memory','-mno-reference-types','-mno-multivalue','-ffp-contract=off',*(['-isystem',str(SDK/'share/wasi-sysroot/include/wasm32-wasi/c++/v1'),'-std=c++17','-fno-exceptions','-fno-rtti','-fno-threadsafe-statics'] if cpp else []),'-Dsnprintf=ep_snprintf',*[x for x in flags if item.name not in ['analog.c','bell.c'] or not x.startswith('-DINSTRUMENT=')],'-c',str(item),'-o',str(obj)],check=True)
-   subprocess.run([str(SDK/'bin/clang++'),'-mexec-model=reactor',*objects,'-lm',*['-Wl,--export='+x for x in exports],'-Wl,--export-if-defined=ep_aux_frame',f'-Wl,--initial-memory={memory}',f'-Wl,--max-memory={memory}','-Wl,-z,stack-size=32768','-o',str(dest)],check=True)
+   subprocess.run([str(SDK/'bin/clang++'),'-mexec-model=reactor',*objects,'-lm',*['-Wl,--export='+x for x in exports],*[f'-Wl,--export-if-defined={name}' for name in ['ep_ui_metadata','ep_aux_frame','ep_draw_list','ep_draw_list_size','ep_aux_draw_list','ep_aux_draw_list_size']],f'-Wl,--initial-memory={memory}',f'-Wl,--max-memory={memory}','-Wl,-z,stack-size=32768','-o',str(dest)],check=True)
  else:
-  subprocess.run([str(SDK/'bin/clang'),'-O2','-mno-bulk-memory','-mno-reference-types','-mno-multivalue','-ffp-contract=off','-mexec-model=reactor',str(ROOT/source),str(ROOT/'Runtime/format.c'),str(ROOT/'Runtime/profile.c'),'-Dsnprintf=ep_snprintf','-lm',*extra,*['-Wl,--export='+x for x in exports],'-Wl,--export-if-defined=ep_aux_frame',f'-Wl,--initial-memory={memory}',f'-Wl,--max-memory={memory}','-Wl,-z,stack-size=32768','-o',str(dest)],check=True)
+  subprocess.run([str(SDK/'bin/clang'),'-O2','-mno-bulk-memory','-mno-reference-types','-mno-multivalue','-ffp-contract=off','-mexec-model=reactor',str(ROOT/source),str(ROOT/'Runtime/format.c'),str(ROOT/'Runtime/profile.c'),'-Dsnprintf=ep_snprintf','-lm',*extra,*['-Wl,--export='+x for x in exports],*[f'-Wl,--export-if-defined={name}' for name in ['ep_ui_metadata','ep_aux_frame','ep_draw_list','ep_draw_list_size','ep_aux_draw_list','ep_aux_draw_list_size']],f'-Wl,--initial-memory={memory}',f'-Wl,--max-memory={memory}','-Wl,-z,stack-size=32768','-o',str(dest)],check=True)
  descriptor=struct.pack('<II48s64s16s16s',2,memory,identifier.encode(),name.encode(),b'0.1.0',target.encode())
  payload=b'\x03epd'+descriptor;dest.write_bytes(dest.read_bytes()+b'\0'+leb(len(payload))+payload)
  label=str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
@@ -51,6 +51,7 @@ if __name__=='__main__':
  if args.fixtures:
   for kind in range(1,5):build('Firmware/Examples/device_monitor.c',f'Tests/Fixtures/Device/fault-{kind}.epwasm',f'fault-{kind}','Fault fixture',extra=[f'-DEP_TEST_BAD={kind}'])
   raise SystemExit(0)
+ subprocess.run(['python3',str(ROOT/'Tools/generate_factory_presets.py')],check=True)
  native_sources=[str(ROOT/'Device/ADV/src/analog.c'),str(ROOT/'Device/ADV/src/bell.c')]
  entries=[build('Firmware/AMSynth/device_native.cpp','Firmware/Modules/00-amsynth.epwasm','amsynth','AMSynth',524288,native_sources,target='sector-es1'),
  build('Firmware/AMSynth/device_native.cpp','Firmware/Modules/amsynth-fm.epwasm','amsynth-fm','AMSynth FM',524288,[*native_sources,'-DINSTRUMENT=1'],target='sector-es1'),

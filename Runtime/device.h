@@ -18,6 +18,9 @@ enum { EP_ESCAPE=256, EP_TAB, EP_ENTER, EP_BACKSPACE, EP_LEFT, EP_RIGHT, EP_UP, 
 typedef struct { char label[16],value[24]; float position; uint32_t enabled; } EPControl;
 typedef struct { char label[8]; uint32_t color; } EPPad;
 typedef struct { EPControl controls[8]; EPPad pads[16]; char hints[128][12]; char title[32]; } EPFeedback;
+/* Optional ep_ui_metadata(): pointer to 8 uint32 words: seven RGB565 colors
+   (accent, alternate, surface, text, inverse, background, chrome), selected
+   control bitmask (bits 0..7). Older modules omit this export. */
 uint32_t ep_version(void);
 void ep_init(uint32_t sample_rate);
 /* key: a=code,b=down,c=modifiers; encoder: a=0..7,b=signed ticks;

@@ -26,13 +26,19 @@
 #if GS_EXTERNAL_ILI9341
 #include "ExternalILI9341.hpp"
 static adv::ExternalILI9341 externalDisplay;
-static constexpr int externalStripRows=32;
+#include "DisplayTiles.hpp"
+static adv::DisplayTiles displayTiles;
+static uint16_t externalTile[adv::DisplayTiles::tileWidth*adv::DisplayTiles::tileHeight];
 
 static int externalLine=-1;
 static uint32_t displayMaxUs=0,displayFrames=0;
 #endif
 #include "SerialMIDI.hpp"
 #include "IncomingPerformance.hpp"
+#include "NeoTrellis.hpp"
+#include "NeoTrellisPerformance.hpp"
+#include "GroveEncoder.hpp"
+#include "EncoderControls.hpp"
 #include "USBMIDIHost.hpp"
 #include "USBMIDIMailbox.hpp"
 #include "../../../Core/MIDIMap.hpp"
@@ -79,6 +85,9 @@ static adv::SerialMIDI serialMIDI;
 static uint32_t midiLastPacket=0;
 static bool midiConnected=false,midiSavePending=false,performanceSavePending=false;
 static adv::IncomingPerformance incomingPerformance;
+static adv::NeoTrellis neoTrellis;
+static adv::GroveEncoder groveEncoder;
+static adv::NeoTrellisPerformance neoPerformance;
 static int midiLastLearn=-1;
 static bool learningPadBase=false;
 static adv::USBMIDIHost usbMIDIHost;
@@ -103,7 +112,7 @@ static uint32_t lastFrame=0,lastReport=0;
 
 // UI thread is the only producer; DSP task is the only consumer.
 static void enqueue(adv::Event e){
-    if(e.kind==adv::Kind::Panic)incomingPerformance.clear();
+    if(e.kind==adv::Kind::Panic){incomingPerformance.clear();neoPerformance.clear();}
     auto w=written.load(std::memory_order_relaxed);
     if(w-readIndex.load(std::memory_order_acquire)>=queueSize){overflows.fetch_add(1);forcePanic.store(1);return;}
     events[w%queueSize]=e;written.store(w+1,std::memory_order_release);
@@ -381,22 +390,29 @@ static void draw(){
         lcd.fillRect(0,110,240,24,presetTheme.surface);lcd.setTextColor(presetTheme.accent,presetTheme.surface);lcd.setCursor(6,115);lcd.print(presetMessage);
     }
 #if GS_EXTERNAL_ILI9341
+    displayTiles.prepare(static_cast<const uint16_t*>(screen.getBuffer()));
     externalLine=0;
 #else
     screen.pushSprite(&M5Cardputer.Display,0,0);
 #endif
 }
 #if GS_EXTERNAL_ILI9341
-// Send native pixels directly in bounded strips. Framebuffer is immutable
-// until all strips finish, so controls cannot tear a partially transmitted frame.
+// Send changed tiles only, yielding between bounded UI-core transfer batches.
+// No new frame is drawn while this immutable source is being transmitted.
 static void serviceExternalDisplay(){
     if(externalLine<0)return;
     const auto started=micros();
     auto* source=static_cast<const uint16_t*>(screen.getBuffer());
-    const int rows=std::min(externalStripRows,240-externalLine);
-    externalDisplay.pushImage(0,externalLine,320,rows,reinterpret_cast<const lgfx::swap565_t*>(source+externalLine*320));
-    externalDisplay.waitDMA();externalLine+=rows;
-    if(externalLine>=240){externalLine=-1;displayFrames++;}
+    do {
+        const int tile=displayTiles.next();
+        if(tile<0){externalLine=-1;displayFrames++;break;}
+        adv::DisplayTiles::copy(source,tile,externalTile);
+        externalDisplay.pushImage((tile%adv::DisplayTiles::columns)*adv::DisplayTiles::tileWidth,
+            (tile/adv::DisplayTiles::columns)*adv::DisplayTiles::tileHeight,
+            adv::DisplayTiles::tileWidth,adv::DisplayTiles::tileHeight,
+            reinterpret_cast<const lgfx::swap565_t*>(externalTile));
+        externalDisplay.waitDMA();displayTiles.copied(tile);
+    } while(uint32_t(micros()-started)<4000);
     displayMaxUs=std::max(displayMaxUs,uint32_t(micros()-started));
 }
 #endif
@@ -551,6 +567,10 @@ void setup(){
     for(const void* cell:audioCells)if(!esp_ptr_internal(cell)){fatal("Audio atomic outside internal RAM");return;}
     if(Serial)Serial.println("Audio atomics: internal RAM verified");
 #endif
+    const bool neoReady=neoTrellis.begin();
+    const bool encoderReady=groveEncoder.begin();
+    if(Serial)Serial.printf("Grove 8Encoder %s SDA2/SCL1; presses 1-7 select pages; toggle=fine\n",encoderReady?"ready":"offline (optional)");
+    if(Serial)Serial.printf("NeoTrellis %s / SDA13 SCL15 / bottom-left starts at keyboard octave\n",neoReady?"ready":"offline (optional)");
     // Probe before either the external SPI display or audio task starts.
     adv::checkSDAtStartup(M5Cardputer.Display);
     M5Cardputer.Mic.end();M5Cardputer.Speaker.end();
@@ -602,6 +622,13 @@ void loop(){
     if(!usbHostSelected)adv::usbtrace::exportToMac();
     M5Cardputer.update();pollMIDI();
     auto before=controls;auto physical=input();controls.scan(physical,millis(),enqueue);
+    neoTrellis.poll(millis(),[](unsigned pad,bool down){neoPerformance.receive(pad,down,controls,enqueue);},[]{
+        neoPerformance.releaseAll(controls,enqueue);
+        if(!usbHostSelected&&Serial)Serial.println("NeoTrellis offline: released pad notes; reboot after checking wiring with power off");
+    });
+    groveEncoder.poll(millis(),[](unsigned slot,int steps,bool fine){
+        if(adv::EncoderControls::turn(controls,slot,steps,fine,enqueue)){dirty=true;if(controls.nav.page==gs::Page::Global&&slot>=6)performanceSavePending=true;}
+    },[](unsigned slot){if(adv::EncoderControls::pagePress(controls,slot))dirty=true;});
     if(before.brightness!=controls.brightness){
 #if GS_EXTERNAL_ILI9341
         externalDisplay.brightness(controls.brightness);
@@ -613,7 +640,7 @@ void loop(){
     if(physical.panic&&!before.previous.panic)incomingPerformance.clear();
     if(controls.nav.saveTheme)themeSavePending=true;
     if(before.midiKnobMode!=controls.midiKnobMode){midiSavePending=true;midiMap.learning.store(-1);pageMIDIMap.learning.store(-1);dirty=true;}
-    if(before.scale!=controls.scale||before.root!=controls.root)performanceSavePending=true;
+    if(before.scale!=controls.scale||before.root!=controls.root||before.padBase!=controls.padBase)performanceSavePending=true;
     if(performanceSavePending&&!voiceCount.load()&&controls.parameters[8]<.5f){
         preferences.putUInt("pad-base",controls.padBase);preferences.putUInt("scale",controls.scale);preferences.putUInt("root",controls.root);performanceSavePending=false;
     }
@@ -646,7 +673,7 @@ void loop(){
     if(!usbHostSelected&&Serial&&millis()-lastReport>=2000){lastReport=millis();adv::reportSDStartup();Serial.printf("heap=%u dsp_max_us=%lu late=%lu q_gap=%lu overflow=%lu audio_error=%lu voices=%lu/4\n",ESP.getFreeHeap(),(unsigned long)renderMaxUs.load(),(unsigned long)lateBlocks.load(),(unsigned long)starvations.load(),(unsigned long)overflows.load(),(unsigned long)audioError.load(),(unsigned long)voiceCount.load());}
 #if GS_EXTERNAL_ILI9341
     static uint32_t displayReport=0,reportedFrames=0;
-    if(!usbHostSelected&&Serial&&millis()-displayReport>=2000){auto now=millis();Serial.printf("external=320x240 tx_max_us=%lu fps=%.1f\n",(unsigned long)displayMaxUs,(displayFrames-reportedFrames)*1000.f/(now-displayReport));reportedFrames=displayFrames;displayReport=now;}
+    if(!usbHostSelected&&Serial&&millis()-displayReport>=2000){auto now=millis();Serial.printf("external=320x240 tx_max_us=%lu fps=%.1f neo=%s held=%04X retries=%lu enc=%s enc_err=%lu enc_poll_us=%lu fine=%u\n",(unsigned long)displayMaxUs,(displayFrames-reportedFrames)*1000.f/(now-displayReport),neoTrellis.online()?"ready":"offline",unsigned(neoTrellis.heldMask()),(unsigned long)neoTrellis.retryCount(),groveEncoder.online()?"ready":"offline",(unsigned long)groveEncoder.errorCount(),(unsigned long)groveEncoder.maxPollUs(),unsigned(groveEncoder.fine()));reportedFrames=displayFrames;displayReport=now;}
 #endif
     delay(2);
 }

@@ -57,10 +57,9 @@ Encoded file limit is 18,000,000 bytes so even a maximum 4 MiB module represente
 as JSON byte numbers can round-trip. Decoded module/state limits remain 4 MiB
 and 16 KiB. AU host fullState remains supported independently of these file buttons.
 
-Hardware SD uses its own eight-slot preset workflow (Ctrl+S/Ctrl+L) and v7
-208-byte CRC-protected preset files; these are not the `.epstate` container.
-The companion guide labels those shortcuts **SD**. The emulator file buttons
-are available without pretending a physical SD card is attached.
+Hardware SD uses a 64-slot preset workflow (Ctrl+S/Ctrl+L), eight slots per page,
+and v7 208-byte CRC-protected preset files. The portable firmware now uses the
+same menu with virtual storage; see the 2026-12-02 update below.
 
 ## Expected hardware-only behavior
 
@@ -130,3 +129,137 @@ The SD library now supports 64 named slots in eight pages, retaining the same so
 ## Page-following MIDI update, 2026-11-19
 
 Optional page-knob learn is shared across native firmware and all three AMSynth modules. Native control, module, AU/browser/worklet, portable state and exact framebuffer tests pass; Mac/iOS app and AU builds retain matching module bytes. Physical firmware was built and installed with flash-hash verification; Liquid Motion in SD slot1 was verified unchanged. Existing fixed mappings and SD presets are retained.
+
+## Firmware preset workflow — 2026-12-02
+
+AMSynth app/AU and web now use the physical device's `PresetMenu` and v7
+preset codec with a bounded virtual SD store in the portable firmware. Ctrl+L
+opens Load, Ctrl+S opens Save, 1–8 selects a slot in the current page, arrows
+browse slots/pages, Enter confirms, and Esc cancels. Saving an occupied slot
+requires a second Enter. All 64 slots are available; slot 1 starts with the
+verified Liquid Motion hardware backup, slots 2–8 retain Sector Afterhours, and
+Velvet Sub is in slot 9. The device-order bank lives in `Presets/AMSynth/Factory`.
+Factory loading changes the sound and Analog/FM engine inside the running
+module. It retains firmware, theme and both MIDI-learn maps and stops transport.
+The ordinary L shortcut still opens Dirty FX. Touch Ctrl latches: tap it again
+after invoking the menu to use the number shortcuts normally.
+
+Modified slots and the most recent overwritten-slot backup are included in
+portable state v10 (13,920 bytes), below the existing 16 KiB host limit. Unmodified
+banks retain the v9 state layout; v3–v9 states still load. Save state/AU host state
+retains the virtual slots. The standalone app and web do not yet automatically
+persist the virtual card across closing/relaunching; save a state before leaving.
+The virtual store retains the most recent overwrite backup, while hardware keeps
+per-slot backup files. Direct `.es1p` import/export, naming and backup-recovery
+utilities remain hardware/serial workflows. This pass does not claim complete
+storage emulation or full GlitchDrums hardware editor parity.
+
+Firmware selection highlights for Global Scale/Root use the shared drawing code.
+Fn+Z/X changes pad base in shared native/portable controls; plain Z/X changes
+keyboard octave. Native app and browser use optional firmware palette metadata,
+including preview changes and light themes; native knobs have no selection border.
+
+Checks cover every factory patch, empty slots, all eight pages, save/overwrite,
+cancellation, bank CRC/flag/length rejection, theme/MIDI retention, held-pad
+releases, native/runtime and AudioWorklet bank restoration, and exact native/WASM
+frame hashes for preset browsing, FM loading and save screens at both display
+profiles. Real hardware was not reflashed by this change.
+
+Controller-layout work is deferred at the user's request until firmware parity
+is finished: mirror the finalized external buttons, offer optional piano-style
+MIDI keys, and configurable pad-grid sizes including 16 and 64. Keep host input
+configurable and generic; firmware owns sound, mappings and UI behavior.
+
+## iOS independent pad contacts — 2026-12-02
+
+The iOS `DeviceKey` surface now uses independent native UIKit touch identities
+rather than a SwiftUI drag-recognizer session. A released pad rearms immediately
+while other pads remain held; multiple fingers on one pad emit one down and a
+last-finger up. Touch cancellation, removal from its window, and representable
+teardown release owned contacts. The same shared control covers every pad and
+on-screen key. The macOS gesture path and musical firmware remain unchanged.
+
+`Tests/device_contacts.swift` exercises 24,000 repeat strikes across every
+ordered pair of pads, multi-contact ownership, duplicate/late releases and
+cancellation/rearming. `Device/ADV/tests/pad_retrigger.cpp` independently routes
+24,000 retriggers through firmware ownership into the actual arp input/pool while
+an anchor pad stays held. Both iOS app/AU and macOS app/AU build. Real-device
+multi-finger interaction still needs confirmation; these automated checks do not
+synthesize physical iPad touch events.
+
+## Sliding performance contacts — 2026-12-02
+
+Pads now share an input group: iOS routes each physical finger into the pad under
+it, macOS routes a held mouse drag, and web routes captured pointers. Leaving a
+pad releases that finger's ownership; entering a new pad presses it. Other held
+fingers keep their ownership, including when fingers converge on one pad. Gaps,
+leaving/re-entering the grid, cancellation, view removal and application
+inactivation release owned contacts. Segment traversal visits intermediate pads
+even when a fast movement skips across them between input samples. Shared path
+and ownership code can be used by the deferred MIDI piano without enabling slides
+across Cardputer command/modifier keys.
+
+Native and web regression checks cover fast forward/reverse/diagonal paths,
+gaps/exits, independent anchors and shared-pad ownership. The native AppKit
+control is also tested with mouse events in an unshown window. iOS app/AU and
+macOS app/AU build; actual iPad finger sliding remains a manual device check.
+AMSynth L's unmodified hint is DIRTY FX; Ctrl changes it to LOAD and S to SAVE,
+then releasing/unlatching Ctrl restores the page hint. Actual guest tests check
+that feedback on all three AMSynth modules.
+
+## iOS scroll arbitration and quick taps — 2026-12-02
+
+The raw-touch surface needed an explicit gesture owner inside SwiftUI's outer
+scroll view. Every pad and Cardputer key now has an immediate native recognizer:
+it begins at touch-down, permits other performance recognizers simultaneously,
+and prevents the ancestor scroll-pan recognizer from taking over a performance
+drag. Ancestor scroll views have `delaysContentTouches = false`. Recognizer reset
+releases only contacts originating on that control, preserving fingers which
+have slid in from another control. The later fixed-layout update below removes the outer scroll view entirely;
+performance recognizers still protect controls inside scrolling AU host containers.
+
+Live verification on the iPad Pro 13-inch (M5), iOS 26.5 Simulator:
+- Six alternating 20 ms Home/OSC key contacts changed the actual guest page and
+  corresponding control labels on every attempt.
+- A 20 ms C2 pad contact reached `DeviceModel.pad` twice (press and release).
+- A 300 ms, 20-step upward sweep from C2 through the first pad column added eight
+  bridge calls (four complete press/release pairs).
+- The live scroll offset remained `{0, -32}` before and after the sweep, and
+  the actual scroll view reported `delaysContentTouches = NO`.
+- Debugger was detached after verification; the corrected app remains running.
+
+The independent-contact and path regression harnesses still pass. Physical iPad
+multi-finger interaction is not simulated by these single-pointer runtime checks.
+
+## Fixed performance layout — 2026-12-02
+
+Removed `DeviceView`'s outer ScrollView. The instrument screen, pads, knob strip,
+and Cardputer keyboard now occupy a stationary VStack. Display sizing reserves
+height for the toolbar/controls/keyboard and optional companion guide, avoiding
+the small overflow that previously allowed the whole instrument to bounce.
+
+Verified on the running iPad Pro 13-inch (M5) Simulator: accessibility reports no
+scroll areas with the guide off or on, the entire keyboard remains visible in
+both layouts, and 20 ms Home/OSC taps still switch guest pages. The guide was
+returned to off after checking. iOS app/AU and macOS app/AU builds passed.
+
+## First-finger handoff — 2026-12-02
+
+Removed the per-control UIGestureRecognizer layer and the ancestor SwiftUI tap
+recognizer. With the outer scroll container already removed, direct UIControl
+began/moved/ended/cancelled events can own each finger without waiting for a
+recognizer to finish or reset while another finger stays down. Keyboard focus is
+restored by performance contact-down rather than an ancestor tap gesture. Pad
+sliding, first-down/last-up ownership and application/removal cancellation remain.
+
+The pure contact harness now checks all 3,600 ordered A/B/C handoffs (including
+returning to A), 10,000 rolling anchor changes and the prior 24,000 retriggers.
+`Tests/native_touch_handoffs.swift` additionally drives the production UIControl
+implementation with scripted UITouch subclasses in an offscreen simulator view:
+3,600 handoffs plus 240 slide-into-held-pad cases passed (3,840 total). It does not
+synthesize physical HID touches or claim to reproduce the intermittent OS-level
+case. Build its standalone diagnostic with `sh Tools/build_touch_diagnostic.sh`;
+from a paused simulator debugger, load the returned dylib with `dlopen` and call
+`(int)ep_verify_native_handoffs()`. Success returns 3840; negative values identify
+failed invariants. The diagnostic is outside the shipping app targets, uses its
+own test module/controls, emits no audio and removes its offscreen view afterward.

@@ -27,7 +27,9 @@ All patches load with transport stopped, chord mode off and MIDI-learn bindings 
 
 ## App / AU editor / web
 
-Use **Restore state** and select the named `.epstate` file in `App-Web/`. The files include the current shared AMSynth module, so they select Analog or FM as appropriate. State files restore their saved module/UI settings and clear learned MIDI assignments; save your current state first if needed. This does not imply hardware SD menus are emulated.
+In current firmware, use **Ctrl+L**, choose a factory slot (**1: Liquid Motion**, **2–8: bank patches**, **9: Velvet Sub**), then **Enter**. The same firmware menu supports Ctrl+S to save to 64 virtual slots. Use app **Save state** to retain your virtual card across sessions.
+
+For older app versions, use **Restore state** and select the named `.epstate` file in `App-Web/`. The files include the current shared AMSynth module, so they select Analog or FM as appropriate. State files restore their saved module/UI settings and clear learned MIDI assignments; save your current state first if needed. These older state files embed their saved firmware; load current firmware to use the new in-firmware preset browser.
 
 ## Rebuild and verify
 
